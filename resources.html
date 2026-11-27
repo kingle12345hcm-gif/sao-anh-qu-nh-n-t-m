@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resources - Healing Orchard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 48%, #fef9c3 82%, #fde68a 100%);
+            cursor: none;
+        }
+
+        a, button, .apple-item {
+            cursor: none !important;
+        }
+
+        .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Smooth Spring-Driven Basket Cursor */
+        #basket-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 72px;
+            height: 72px;
+            pointer-events: none;
+            z-index: 9500;
+            transform: translate3d(-200px, -200px, 0);
+            will-change: transform;
+            filter: drop-shadow(0 10px 14px rgba(28, 12, 2, 0.45));
+        }
+
+        #basket-cursor.basket-catch {
+            animation: basketCatchBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes basketCatchBounce {
+            0% { scale: 1; }
+            35% { scale: 1.24 0.84; }
+            70% { scale: 0.92 1.12; }
+            100% { scale: 1; }
+        }
+
+        /* Gentle Sunbeams & Drifting Clouds */
+        .sun-orb {
+            position: fixed;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(254, 249, 195, 0.95) 0%, rgba(253, 224, 71, 0.42) 45%, transparent 72%);
+            pointer-events: none;
+            z-index: 1;
+            animation: sunBreathe 7s ease-in-out infinite alternate;
+        }
+
+        @keyframes sunBreathe {
+            0% { transform: translateX(-50%) scale(0.95); opacity: 0.85; }
+            100% { transform: translateX(-50%) scale(1.08); opacity: 1; }
+        }
+
+        .cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.82);
+            border-radius: 9999px;
+            filter: blur(2px);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Lush Rolling Meadow Ground */
+        .meadow-back {
+            position: fixed;
+            bottom: 0;
+            left: -10%;
+            width: 120%;
+            height: 22vh;
+            background: radial-gradient(ellipse at 50% 100%, #166534 0%, #22c55e 75%, #4ade80 100%);
+            border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .meadow-front {
+            position: fixed;
+            bottom: 0;
+            left: -5%;
+            width: 110%;
+            height: 17vh;
+            background: linear-gradient(180deg, #22c55e 0%, #15803d 65%, #14532d 100%);
+            border-radius: 50% 50% 0 0 / 26% 26% 0 0;
+            box-shadow: inset 0 8px 24px rgba(255, 255, 255, 0.25);
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        /* Orchard Tree Containers (Standing Tall on the Meadow Ground) */
+        .tree-wrapper {
+            position: fixed;
+            bottom: 11vh;
+            width: clamp(310px, 44vw, 580px);
+            aspect-ratio: 500 / 560;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .tree-left {
+            left: clamp(2px, 3vw, 48px);
+        }
+
+        .tree-right {
+            right: clamp(2px, 3vw, 48px);
+        }
+
+        /* Smooth Glossy Hanging Apples Pinned Inside the Canopy */
+        .apple-item {
+            position: absolute;
+            width: clamp(56px, 6.4vw, 82px);
+            aspect-ratio: 1 / 1.06;
+            transform: translate(-50%, -10%);
+            transform-origin: 50% 8%;
+            pointer-events: auto;
+            z-index: 25;
+            animation: appleSway 3.8s ease-in-out infinite alternate;
+            transition: filter 0.25s ease, scale 0.25s ease;
+            filter: drop-shadow(0 8px 12px rgba(20, 10, 5, 0.45));
+        }
+
+        .apple-item:nth-child(even) {
+            animation-duration: 4.4s;
+            animation-direction: alternate-reverse;
+        }
+
+        .apple-item:hover:not(.falling) {
+            scale: 1.13;
+            filter: drop-shadow(0 12px 18px rgba(220, 38, 38, 0.55)) brightness(1.08);
+            z-index: 35;
+        }
+
+        /* Fallen Apple Resting Firmly on the Meadow Grass */
+        .apple-item.falling {
+            animation: none !important;
+            transform-origin: 50% 50% !important;
+            z-index: 40;
+            pointer-events: auto;
+        }
+
+        @keyframes appleSway {
+            0% { rotate: -4deg; }
+            100% { rotate: 4deg; }
+        }
+
+        /* Toast Notification */
+        #toast-banner {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        #toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Page Transition Overlay */
+        #page-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #09090b;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            overflow: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        #page-transition-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Back Transition: Detective Magnifying Glass Researching a Document */
+        #detective-transition-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #291d14 0%, #140d08 75%, #070402 100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #detective-transition-layer.animate-detective {
+            opacity: 1;
+        }
+
+        .dossier-sheet {
+            position: relative;
+            width: min(88vw, 480px);
+            background: #f5efe2;
+            border: 2px solid #78350f;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+            transform: rotate(-2deg) scale(0.92);
+            font-family: 'Courier New', monospace;
+            color: #1c1917;
+        }
+
+        .animate-detective .dossier-sheet {
+            animation: dossierZoomIn 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .sweeping-magnifier {
+            position: absolute;
+            width: 170px;
+            height: 170px;
+            z-index: 20;
+            filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.75));
+        }
+
+        .animate-detective .sweeping-magnifier {
+            animation: magnifierSearch 1.55s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+        }
+
+        @keyframes dossierZoomIn {
+            0% { transform: rotate(-3deg) scale(0.88); opacity: 0.7; }
+            65% { transform: rotate(0deg) scale(1.02); opacity: 1; }
+            100% { transform: rotate(0deg) scale(1.35); opacity: 0; }
+        }
+
+        @keyframes magnifierSearch {
+            0% { transform: translate(-150px, -90px) rotate(-15deg) scale(0.95); }
+            30% { transform: translate(110px, -40px) rotate(12deg) scale(1.05); }
+            62% { transform: translate(-70px, 55px) rotate(-8deg) scale(1.12); }
+            85% { transform: translate(10px, 5px) rotate(0deg) scale(1.3); opacity: 1; }
+            100% { transform: translate(10px, 5px) rotate(0deg) scale(2.8); opacity: 0; }
+        }
+
+        /* Next Transition: Black & White Apple Dropping onto Isaac Newton */
+        #newton-transition-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #27272a 0%, #09090b 80%, #000000 100%);
+            filter: grayscale(100%) contrast(1.2);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #newton-transition-layer.animate-newton {
+            opacity: 1;
+        }
+
+        .newton-falling-apple {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .animate-newton .newton-falling-apple {
+            animation: newtonAppleDrop 0.65s cubic-bezier(0.55, 0.05, 0.85, 0.45) 0.18s forwards;
+        }
+
+        .newton-eureka-flash {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .animate-newton .newton-eureka-flash {
+            animation: newtonEurekaBurst 0.8s ease-out 0.8s forwards;
+        }
+
+        .newton-head-group {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+        }
+
+        .animate-newton .newton-head-group {
+            animation: newtonBonkReaction 0.55s ease-out 0.8s forwards;
+        }
+
+        @keyframes newtonAppleDrop {
+            0% { transform: translateY(0px) rotate(0deg); }
+            82% { transform: translateY(155px) rotate(22deg); }
+            92% { transform: translate(16px, 142px) rotate(55deg); }
+            100% { transform: translate(34px, 178px) rotate(110deg); }
+        }
+
+        @keyframes newtonBonkReaction {
+            0% { transform: rotate(0deg) translateY(0); }
+            25% { transform: rotate(-7deg) translateY(5px); }
+            55% { transform: rotate(5deg) translateY(-2px); }
+            100% { transform: rotate(0deg) translateY(0); }
+        }
+
+        @keyframes newtonEurekaBurst {
+            0% { opacity: 0; transform: scale(0.4); }
+            25% { opacity: 1; transform: scale(1.15); }
+            80% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0; transform: scale(1.35); }
+        }
+
+        /* Full-Screen Original-Size Image Tab Modal (5s after apple hits the ground) */
+        #fullscreen-image-tab {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            background: rgba(9, 13, 22, 0.94);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        #fullscreen-image-tab.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        #fullscreen-image-tab img {
+            width: auto;
+            height: auto;
+            max-width: 100vw;
+            max-height: 100vh;
+            object-fit: contain;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Smooth Woven Harvest Basket Cursor -->
+    <div id="basket-cursor">
+        <svg viewBox="0 0 90 90" class="w-full h-full overflow-visible">
+            <path d="M 22 42 C 22 14, 68 14, 68 42" fill="none" stroke="#78350f" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M 22 42 C 22 14, 68 14, 68 42" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+            <path d="M 14 42 L 76 42 L 66 74 C 64 79, 59 82, 53 82 L 37 82 C 31 82, 26 79, 24 74 Z" fill="#b45309" stroke="#451a03" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 18 52 L 72 52 M 21 63 L 69 63 M 33 42 L 36 82 M 45 42 L 45 82 M 57 42 L 54 82" stroke="#78350f" stroke-width="2.2" />
+            <rect x="11" y="38" width="68" height="8" rx="4" fill="#f59e0b" stroke="#451a03" stroke-width="2.5" />
+        </svg>
+    </div>
+
+    <!-- Sun & Drifting Clouds -->
+    <div class="sun-orb"></div>
+    <div class="cloud w-44 h-12 top-12 left-[14%]"></div>
+    <div class="cloud w-56 h-14 top-20 right-[18%]"></div>
+    <div class="cloud w-36 h-10 top-32 left-[46%]"></div>
+
+    <!-- Top Title & Countdown HUD -->
+    <header class="fixed top-4 left-1/2 -translate-x-1/2 z-40 text-center pointer-events-none">
+        <h1 class="font-serif-title text-2xl sm:text-4xl font-bold tracking-[0.2em] text-emerald-950 drop-shadow-[0_2px_10px_rgba(255,255,255,0.9)] uppercase">
+            RESOURCES
+        </h1>
+        <div class="mt-1.5 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-emerald-950/80 text-amber-100 border border-amber-300/40 backdrop-blur-md text-xs sm:text-sm font-medium shadow-md">
+            <span>Next apple drops in:</span>
+            <span id="dropTimerText" class="font-bold text-amber-300 tabular-nums">28s</span>
+        </div>
+    </header>
+
+    <!-- Status Toast Banner -->
+    <div id="toast-banner" class="px-5 py-2 rounded-full bg-emerald-950/95 border border-amber-300/60 text-amber-100 text-xs sm:text-sm font-medium tracking-wide shadow-xl backdrop-blur-md">
+        Harvesting apple...
+    </div>
+
+    <!-- LEFT APPLE TREE (3 Apples: 31.png, 30.png, 29.png) -->
+    <div class="tree-wrapper tree-left">
+        <svg viewBox="0 0 500 560" class="w-full h-full overflow-visible">
+            <defs>
+                <linearGradient id="trunkGradL" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#451a03" />
+                    <stop offset="45%" stop-color="#78350f" />
+                    <stop offset="100%" stop-color="#3b1502" />
+                </linearGradient>
+                <radialGradient id="leafDarkL" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#22c55e" />
+                    <stop offset="65%" stop-color="#15803d" />
+                    <stop offset="100%" stop-color="#14532d" />
+                </radialGradient>
+                <radialGradient id="leafLightL" cx="35%" cy="25%" r="70%">
+                    <stop offset="0%" stop-color="#86efac" />
+                    <stop offset="50%" stop-color="#22c55e" />
+                    <stop offset="100%" stop-color="#166534" />
+                </radialGradient>
+            </defs>
+            <!-- Ground Root Shadow -->
+            <ellipse cx="250" cy="542" rx="135" ry="20" fill="rgba(5, 46, 22, 0.45)" />
+            <!-- Organic Trunk & Root Flares Touching Ground -->
+            <path d="M 178 544 Q 220 500, 222 285 L 278 285 Q 280 500, 322 544 Z" fill="url(#trunkGradL)" />
+            <path d="M 235 330 Q 185 290, 150 260" fill="none" stroke="#5c280a" stroke-width="18" stroke-linecap="round" />
+            <path d="M 265 325 Q 315 285, 350 255" fill="none" stroke="#5c280a" stroke-width="18" stroke-linecap="round" />
+            <!-- Multi-Layered Smooth Foliage Canopy -->
+            <circle cx="155" cy="225" r="95" fill="url(#leafDarkL)" />
+            <circle cx="345" cy="225" r="95" fill="url(#leafDarkL)" />
+            <circle cx="250" cy="240" r="105" fill="url(#leafDarkL)" />
+            <circle cx="180" cy="145" r="92" fill="url(#leafLightL)" />
+            <circle cx="320" cy="145" r="92" fill="url(#leafLightL)" />
+            <circle cx="250" cy="105" r="98" fill="url(#leafLightL)" />
+        </svg>
+
+        <!-- 3 Hanging Apples Pinned Inside Left Canopy -->
+        <div class="apple-item" data-img="31.png" style="left: 34%; top: 34%;" title="31.png - Click to drop"></div>
+        <div class="apple-item" data-img="30.png" style="left: 65%; top: 32%;" title="30.png - Click to drop"></div>
+        <div class="apple-item" data-img="29.png" style="left: 50%; top: 47%;" title="29.png - Click to drop"></div>
+    </div>
+
+    <!-- RIGHT APPLE TREE (4 Apples: 28.png, 27.png, 26.png, 25.png) -->
+    <div class="tree-wrapper tree-right">
+        <svg viewBox="0 0 500 560" class="w-full h-full overflow-visible">
+            <defs>
+                <linearGradient id="trunkGradR" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#3b1502" />
+                    <stop offset="55%" stop-color="#78350f" />
+                    <stop offset="100%" stop-color="#451a03" />
+                </linearGradient>
+                <radialGradient id="leafDarkR" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#22c55e" />
+                    <stop offset="65%" stop-color="#15803d" />
+                    <stop offset="100%" stop-color="#14532d" />
+                </radialGradient>
+                <radialGradient id="leafLightR" cx="35%" cy="25%" r="70%">
+                    <stop offset="0%" stop-color="#86efac" />
+                    <stop offset="50%" stop-color="#22c55e" />
+                    <stop offset="100%" stop-color="#166534" />
+                </radialGradient>
+            </defs>
+            <!-- Ground Root Shadow -->
+            <ellipse cx="250" cy="542" rx="140" ry="20" fill="rgba(5, 46, 22, 0.45)" />
+            <!-- Organic Trunk & Root Flares Touching Ground -->
+            <path d="M 176 544 Q 218 500, 220 280 L 280 280 Q 282 500, 324 544 Z" fill="url(#trunkGradR)" />
+            <path d="M 235 328 Q 180 288, 145 255" fill="none" stroke="#5c280a" stroke-width="18" stroke-linecap="round" />
+            <path d="M 265 325 Q 320 285, 355 255" fill="none" stroke="#5c280a" stroke-width="18" stroke-linecap="round" />
+            <!-- Multi-Layered Smooth Foliage Canopy -->
+            <circle cx="150" cy="225" r="98" fill="url(#leafDarkR)" />
+            <circle cx="350" cy="225" r="98" fill="url(#leafDarkR)" />
+            <circle cx="250" cy="242" r="108" fill="url(#leafDarkR)" />
+            <circle cx="178" cy="142" r="94" fill="url(#leafLightR)" />
+            <circle cx="322" cy="142" r="94" fill="url(#leafLightR)" />
+            <circle cx="250" cy="100" r="100" fill="url(#leafLightR)" />
+        </svg>
+
+        <!-- 4 Hanging Apples Pinned Inside Right Canopy -->
+        <div class="apple-item" data-img="28.png" style="left: 33%; top: 30%;" title="28.png - Click to drop"></div>
+        <div class="apple-item" data-img="27.png" style="left: 66%; top: 31%;" title="27.png - Click to drop"></div>
+        <div class="apple-item" data-img="26.png" style="left: 41%; top: 48%;" title="26.png - Click to drop"></div>
+        <div class="apple-item" data-img="25.png" style="left: 62%; top: 47%;" title="25.png - Click to drop"></div>
+    </div>
+
+    <!-- Meadow Hills -->
+    <div class="meadow-back"></div>
+    <div class="meadow-front"></div>
+
+    <!-- Bottom-Left Back Navigation -> plan.html -->
+    <a href="plan.html" id="backNavBtn" class="fixed bottom-5 left-5 z-50 flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-950/85 hover:bg-emerald-800 text-amber-100 hover:text-white border border-amber-300/40 backdrop-blur-md shadow-lg text-sm font-medium tracking-wider uppercase transition-all transform hover:-translate-y-0.5">
+        <span>&larr; Back</span>
+    </a>
+
+    <!-- Bottom-Right Next Navigation -> reflection.html -->
+    <a href="reflection.html" id="nextNavBtn" class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-950/85 hover:bg-emerald-800 text-amber-100 hover:text-white border border-amber-300/40 backdrop-blur-md shadow-lg text-sm font-medium tracking-wider uppercase transition-all transform hover:-translate-y-0.5">
+        <span>Reflection &rarr;</span>
+    </a>
+
+    <!-- Full-Screen Original-Size Image Tab (Appears 5s after apple lands on the ground) -->
+    <div id="fullscreen-image-tab">
+        <div class="fixed top-4 right-4 z-50 flex items-center gap-2.5">
+            <a id="openExternalTabBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-lg transition">
+                Open in Browser Tab &nearr;
+            </a>
+            <button id="closeFullscreenTabBtn" class="px-4 py-2 rounded-full bg-stone-900/90 hover:bg-red-700 text-white border border-white/25 text-xs sm:text-sm font-semibold shadow-lg transition">
+                Close [X]
+            </button>
+        </div>
+        <img id="fullscreenTabImg" src="" alt="Original Full-Size Resource" />
+    </div>
+
+    <!-- Page Transition Overlay -->
+    <div id="page-transition-overlay">
+        <!-- Back Button Transition: Detective Magnifying Glass Researching a Document -->
+        <div id="detective-transition-layer">
+            <div class="dossier-sheet">
+                <div class="flex items-center justify-between border-b-2 border-stone-800 pb-2 mb-3">
+                    <span class="text-xs font-bold tracking-widest uppercase text-red-900">CASE DOSSIER // PLAN.HTML</span>
+                    <span class="px-2 py-0.5 border border-red-800 text-red-800 text-[10px] font-bold uppercase -rotate-3">CONFIDENTIAL</span>
+                </div>
+                <div class="space-y-2.5 text-xs sm:text-sm leading-relaxed">
+                    <p class="font-bold uppercase tracking-wider text-stone-900">Subject: Community Action &amp; Prevention</p>
+                    <div class="h-2 bg-stone-400/50 rounded w-full"></div>
+                    <div class="h-2 bg-stone-400/50 rounded w-5/6"></div>
+                    <p class="bg-amber-200/80 px-2 py-1 border-l-4 border-red-700 font-bold text-stone-900">
+                        CLUE VERIFIED: Returning to Investigation Board...
+                    </p>
+                    <div class="h-2 bg-stone-400/50 rounded w-4/5"></div>
+                    <div class="h-2 bg-stone-400/50 rounded w-2/3"></div>
+                </div>
+            </div>
+
+            <!-- Sweeping Magnifying Glass -->
+            <svg class="sweeping-magnifier" viewBox="0 0 120 120" overflow="visible">
+                <circle cx="48" cy="48" r="34" fill="rgba(254, 249, 195, 0.28)" stroke="#92400e" stroke-width="8" />
+                <circle cx="48" cy="48" r="28" fill="none" stroke="#fef08a" stroke-width="2" />
+                <path d="M 28 34 A 22 22 0 0 1 54 24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+                <line x1="74" y1="74" x2="112" y2="112" stroke="#291202" stroke-width="14" stroke-linecap="round" />
+                <line x1="74" y1="74" x2="112" y2="112" stroke="#b45309" stroke-width="8" stroke-linecap="round" />
+            </svg>
+        </div>
+
+        <!-- Next Button Transition: Black & White Apple Dropping onto Isaac Newton -->
+        <div id="newton-transition-layer">
+            <svg viewBox="0 0 600 420" class="w-full max-w-2xl h-auto overflow-visible">
+                <!-- Ground Line -->
+                <line x1="40" y1="380" x2="560" y2="380" stroke="#e4e4e7" stroke-width="3" />
+
+                <!-- Monochrome Apple Tree Trunk & Overhanging Branch -->
+                <path d="M 110 380 C 122 310, 120 220, 112 120 L 148 120 C 142 220, 146 310, 162 380 Z" fill="#3f3f46" stroke="#d4d4d8" stroke-width="2" />
+                <path d="M 135 140 Q 240 110, 355 125" fill="none" stroke="#52525b" stroke-width="14" stroke-linecap="round" />
+
+                <!-- Monochrome Foliage Clusters -->
+                <circle cx="135" cy="95" r="68" fill="#27272a" stroke="#a1a1aa" stroke-width="2" />
+                <circle cx="205" cy="82" r="62" fill="#3f3f46" stroke="#d4d4d8" stroke-width="2" />
+                <circle cx="280" cy="92" r="56" fill="#27272a" stroke="#a1a1aa" stroke-width="2" />
+                <circle cx="345" cy="102" r="46" fill="#3f3f46" stroke="#d4d4d8" stroke-width="2" />
+
+                <!-- Isaac Newton Sitting Under the Tree Reading a Book -->
+                <g class="newton-head-group">
+                    <path d="M 275 380 L 290 295 C 294 282, 336 282, 342 295 L 362 380 Z" fill="#18181b" stroke="#e4e4e7" stroke-width="2.5" />
+                    <polygon points="338,325 375,315 378,342 340,350" fill="#ffffff" stroke="#18181b" stroke-width="2" />
+                    <path d="M 294 252 C 284 258, 282 282, 290 294 C 296 296, 302 290, 302 284" fill="#d4d4d8" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="316" cy="264" r="20" fill="#f4f4f5" stroke="#18181b" stroke-width="2.5" />
+                    <path d="M 296 258 C 296 240, 334 240, 334 258 C 338 268, 336 284, 328 290" fill="none" stroke="#d4d4d8" stroke-width="6" stroke-linecap="round" />
+                </g>
+
+                <!-- Falling Monochrome Apple -->
+                <g class="newton-falling-apple">
+                    <path d="M 316 112 L 319 102" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                    <ellipse cx="324" cy="104" rx="6" ry="3" fill="#d4d4d8" transform="rotate(-20 324 104)" />
+                    <circle cx="316" cy="124" r="13" fill="#ffffff" stroke="#18181b" stroke-width="2.5" />
+                </g>
+
+                <!-- Impact & Gravity Eureka Sparks Above Newton's Head -->
+                <g class="newton-eureka-flash">
+                    <line x1="316" y1="224" x2="316" y2="196" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+                    <line x1="294" y1="232" x2="274" y2="210" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+                    <line x1="338" y1="232" x2="358" y2="210" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+                    <text x="316" y="182" text-anchor="middle" font-family="'Cinzel', serif" font-weight="700" font-size="22" letter-spacing="4" fill="#ffffff">
+                        REFLECTION
+                    </text>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        try {
+            // 1. State & References Declared First
+            const appleElements = Array.from(document.querySelectorAll('.apple-item'));
+            const fallenSet = new Set();
+            const dropTimerText = document.getElementById('dropTimerText');
+            let secondsRemaining = 28;
+
+            // Render Smooth Glossy Apple SVG + Image Overlay Inside Each Apple Node
+            appleElements.forEach((appleEl, idx) => {
+                const imgSrc = appleEl.getAttribute('data-img');
+                const gradId = `appleBodyGrad_${idx}`;
+                const clipId = `appleClip_${idx}`;
+
+                appleEl.innerHTML = `
+                    <svg viewBox="0 0 100 106" class="w-full h-full overflow-visible">
+                        <defs>
+                            <radialGradient id="${gradId}" cx="35%" cy="32%" r="68%">
+                                <stop offset="0%" stop-color="#ff6b6b" />
+                                <stop offset="48%" stop-color="#dc2626" />
+                                <stop offset="88%" stop-color="#991b1b" />
+                                <stop offset="100%" stop-color="#7f1d1d" />
+                            </radialGradient>
+                            <clipPath id="${clipId}">
+                                <path d="M 50 26 C 34 18, 12 28, 13 56 C 14 82, 33 100, 50 96 C 67 100, 86 82, 87 56 C 88 28, 66 18, 50 26 Z" />
+                            </clipPath>
+                        </defs>
+                        <!-- Smooth Stem & Leaf -->
+                        <path d="M 50 26 Q 52 12, 57 7" fill="none" stroke="#451a03" stroke-width="4.5" stroke-linecap="round" />
+                        <path d="M 53 16 C 64 8, 78 12, 74 22 C 68 26, 58 22, 53 16 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.5" />
+                        <!-- Glossy Apple Base -->
+                        <path d="M 50 26 C 34 18, 12 28, 13 56 C 14 82, 33 100, 50 96 C 67 100, 86 82, 87 56 C 88 28, 66 18, 50 26 Z" fill="url(#${gradId})" stroke="#7f1d1d" stroke-width="2" />
+                        <!-- Clipped Resource Image Inside Apple -->
+                        <image href="${imgSrc}" x="10" y="20" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})" opacity="0.92" />
+                        <!-- Glossy Specular Highlight -->
+                        <path d="M 25 42 C 25 32, 35 28, 42 30" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4.5" stroke-linecap="round" />
+                    </svg>
+                `;
+            });
+
+            // 2. Smooth Spring-Interpolated Basket Cursor
+            const basketCursor = document.getElementById('basket-cursor');
+            let pointerX = window.innerWidth / 2;
+            let pointerY = window.innerHeight / 2;
+            let basketX = pointerX;
+            let basketY = pointerY;
+            let basketTilt = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                pointerX = e.clientX;
+                pointerY = e.clientY;
+            });
+
+            function animateBasketCursor() {
+                let targetX = pointerX;
+                let targetY = pointerY;
+
+                // Gently align under a nearby hanging apple for smooth harvesting feel
+                appleElements.forEach(apple => {
+                    if (fallenSet.has(apple)) return;
+                    const rect = apple.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    const dist = Math.hypot(pointerX - cx, pointerY - cy);
+                    if (dist < 75) {
+                        targetX = pointerX * 0.72 + cx * 0.28;
+                        targetY = pointerY * 0.72 + (cy + 24) * 0.28;
+                    }
+                });
+
+                const dx = targetX - basketX;
+                const dy = targetY - basketY;
+                basketX += dx * 0.24;
+                basketY += dy * 0.24;
+
+                const desiredTilt = Math.max(-18, Math.min(18, dx * 0.45));
+                basketTilt += (desiredTilt - basketTilt) * 0.2;
+
+                basketCursor.style.transform = `translate3d(${(basketX - 36).toFixed(1)}px, ${(basketY - 36).toFixed(1)}px, 0) rotate(${basketTilt.toFixed(1)}deg)`;
+                requestAnimationFrame(animateBasketCursor);
+            }
+
+            animateBasketCursor();
+
+            // 3. Toast & Full-Screen Original-Size Picture Popup (5s after apple hits ground)
+            const toastBanner = document.getElementById('toast-banner');
+            const fullscreenImageTab = document.getElementById('fullscreen-image-tab');
+            const fullscreenTabImg = document.getElementById('fullscreenTabImg');
+            const openExternalTabBtn = document.getElementById('openExternalTabBtn');
+            const closeFullscreenTabBtn = document.getElementById('closeFullscreenTabBtn');
+            let toastTimer = null;
+
+            function showToast(msg) {
+                toastBanner.textContent = msg;
+                toastBanner.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBanner.classList.remove('show');
+                }, 2600);
+            }
+
+            function openOriginalSizePopup(imgSrc) {
+                fullscreenTabImg.src = imgSrc;
+                fullscreenTabImg.onerror = function() {
+                    this.onerror = null;
+                    this.src = `https://placehold.co/1200x800/14532d/fef08a?text=Resource+${encodeURIComponent(imgSrc)}`;
+                };
+                openExternalTabBtn.href = imgSrc;
+                fullscreenImageTab.classList.add('active');
+            }
+
+            closeFullscreenTabBtn.addEventListener('click', () => {
+                fullscreenImageTab.classList.remove('active');
+            });
+
+            fullscreenImageTab.addEventListener('click', (e) => {
+                if (e.target === fullscreenImageTab) {
+                    fullscreenImageTab.classList.remove('active');
+                }
+            });
+
+            // 4. Apple Drop Physics -> Lands on Meadow Ground -> Opens Full-Size Tab 5s Later
+            function dropApple(appleEl) {
+                const imgSrc = appleEl.getAttribute('data-img');
+                if (fallenSet.has(appleEl)) {
+                    openOriginalSizePopup(imgSrc);
+                    return;
+                }
+
+                fallenSet.add(appleEl);
+
+                // Basket catch bounce animation
+                basketCursor.classList.remove('basket-catch');
+                void basketCursor.offsetWidth;
+                basketCursor.classList.add('basket-catch');
+
+                const rect = appleEl.getBoundingClientRect();
+                // Detach from tree wrapper into fixed viewport coordinates so it drops straight onto the ground
+                appleEl.classList.add('falling');
+                appleEl.style.position = 'fixed';
+                appleEl.style.left = `${rect.left}px`;
+                appleEl.style.top = `${rect.top}px`;
+                appleEl.style.transform = 'rotate(0deg)';
+                document.body.appendChild(appleEl);
+
+                // Target Y on the grassy meadow ground (bottom 95.5vh)
+                const groundY = window.innerHeight * 0.955 - rect.height;
+                const driftX = (Math.random() - 0.5) * 34;
+                const finalAngle = (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 16);
+                const dropDuration = 680;
+
+                const fallAnim = appleEl.animate([
+                    { top: `${rect.top}px`, left: `${rect.left}px`, transform: 'rotate(0deg)' },
+                    { top: `${groundY}px`, left: `${rect.left + driftX * 0.75}px`, transform: `rotate(${finalAngle * 0.7}deg)`, offset: 0.78 },
+                    { top: `${groundY - 14}px`, left: `${rect.left + driftX * 0.9}px`, transform: `rotate(${finalAngle * 0.9}deg)`, offset: 0.9 },
+                    { top: `${groundY}px`, left: `${rect.left + driftX}px`, transform: `rotate(${finalAngle}deg)` }
+                ], {
+                    duration: dropDuration,
+                    easing: 'cubic-bezier(0.45, 0.05, 0.55, 0.95)',
+                    fill: 'forwards'
+                });
+
+                fallAnim.onfinish = () => {
+                    appleEl.style.top = `${groundY}px`;
+                    appleEl.style.left = `${rect.left + driftX}px`;
+                    appleEl.style.transform = `rotate(${finalAngle}deg)`;
+                    showToast(`${imgSrc} touched the ground! Opening full-size view in 5 seconds...`);
+
+                    // 5 seconds after hitting the ground, pop up the original-size image tab
+                    setTimeout(() => {
+                        openOriginalSizePopup(imgSrc);
+                    }, 5000);
+                };
+            }
+
+            appleElements.forEach(appleEl => {
+                appleEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    dropApple(appleEl);
+                });
+            });
+
+            // Automatic Drop Every 28 Seconds
+            setInterval(() => {
+                secondsRemaining--;
+                if (secondsRemaining <= 0) {
+                    secondsRemaining = 28;
+                    const remainingApples = appleElements.filter(a => !fallenSet.has(a));
+                    if (remainingApples.length > 0) {
+                        const nextApple = remainingApples[0];
+                        dropApple(nextApple);
+                    }
+                }
+                if (dropTimerText) {
+                    dropTimerText.textContent = `${secondsRemaining}s`;
+                }
+            }, 1000);
+
+            // 5. Safe Navigation with Custom Transition Animations
+            const transitionOverlay = document.getElementById('page-transition-overlay');
+            const detectiveLayer = document.getElementById('detective-transition-layer');
+            const newtonLayer = document.getElementById('newton-transition-layer');
+
+            function navigateSafely(targetUrl) {
+                try {
+                    const isSandboxedPreview = window.location.protocol === 'about:' || window.location.protocol === 'blob:' || window.location.href === 'about:srcdoc';
+                    if (isSandboxedPreview) {
+                        transitionOverlay.classList.remove('active');
+                        detectiveLayer.classList.remove('animate-detective');
+                        newtonLayer.classList.remove('animate-newton');
+                        showToast(`Preview mode: Ready to navigate to ${targetUrl}`);
+                        return;
+                    }
+                    window.location.href = targetUrl;
+                } catch (err) {
+                    transitionOverlay.classList.remove('active');
+                    detectiveLayer.classList.remove('animate-detective');
+                    newtonLayer.classList.remove('animate-newton');
+                    showToast(`Preview mode: Ready to navigate to ${targetUrl}`);
+                }
+            }
+
+            document.getElementById('backNavBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                transitionOverlay.classList.add('active');
+                newtonLayer.classList.remove('animate-newton');
+                detectiveLayer.classList.remove('animate-detective');
+                void detectiveLayer.offsetWidth;
+                detectiveLayer.classList.add('animate-detective');
+                setTimeout(() => navigateSafely('plan.html'), 1550);
+            });
+
+            document.getElementById('nextNavBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetUrl = document.getElementById('nextNavBtn').getAttribute('href') || 'reflection.html';
+                transitionOverlay.classList.add('active');
+                detectiveLayer.classList.remove('animate-detective');
+                newtonLayer.classList.remove('animate-newton');
+                void newtonLayer.offsetWidth;
+                newtonLayer.classList.add('animate-newton');
+                setTimeout(() => navigateSafely(targetUrl), 1650);
+            });
+        } catch (err) {
+            console.error('Error initializing orchard resources page:', err);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reflection - Civic Action Project</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 2rem 1rem 5.5rem 1rem;
+            min-height: 100vh;
+            width: 100vw;
+            overflow-x: hidden;
+            background: radial-gradient(circle at top, #171528 0%, #0b0a14 55%, #050509 100%);
+            color: #1c1917;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-ui {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Ambient Starlight & Firefly Canvas */
+        #ambientCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Closed Envelope Stage */
+        #closed-envelope-stage {
+            position: relative;
+            z-index: 15;
+            width: min(92vw, 620px);
+            aspect-ratio: 16 / 10.5;
+            perspective: 1200px;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        #closed-envelope-stage.hidden-stage {
+            display: none;
+        }
+
+        .envelope-body {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 45%, #f5eedc 0%, #e5d6b8 65%, #cfb991 100%);
+            border: 2px solid #b59b6d;
+            border-radius: 10px;
+            box-shadow:
+                0 32px 75px rgba(0, 0, 0, 0.9),
+                0 0 55px rgba(45, 212, 191, 0.16),
+                inset 0 0 50px rgba(120, 83, 42, 0.25);
+            overflow: visible;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Envelope Inner Fold Lines (Left, Right, Bottom Flaps) */
+        .envelope-folds-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Top Triangular Envelope Flap */
+        .envelope-top-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            z-index: 4;
+            transform-origin: top center;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            filter: drop-shadow(0 8px 14px rgba(41, 22, 6, 0.38));
+        }
+
+        .envelope-top-flap.flap-open {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Recipient Address Label on Closed Envelope */
+        .envelope-address {
+            position: absolute;
+            bottom: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            text-align: center;
+            pointer-events: none;
+            width: 85%;
+        }
+
+        /* Warm Ruled Parchment Letter Sheet (Hidden until seal is peeled) */
+        .letter-sheet {
+            position: relative;
+            z-index: 10;
+            width: min(94vw, 760px);
+            background:
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 35px,
+                    rgba(120, 90, 55, 0.14) 36px
+                ),
+                radial-gradient(circle at 20% 15%, #fdfbf6 0%, #f5eedc 60%, #e8dcc4 100%);
+            border: 1px solid #cbb994;
+            border-radius: 6px;
+            padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.5rem, 5vw, 3.75rem);
+            box-shadow:
+                0 30px 70px rgba(0, 0, 0, 0.85),
+                0 0 50px rgba(45, 212, 191, 0.12),
+                inset 0 0 60px rgba(139, 108, 66, 0.18);
+            animation: letterUnfoldIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .letter-sheet.hidden-letter {
+            display: none;
+        }
+
+        @keyframes letterUnfoldIn {
+            0% {
+                opacity: 0;
+                transform: translateY(32px) scale(0.94);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Vintage Corner Flourishes */
+        .corner-ornament {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-color: rgba(146, 108, 60, 0.45);
+            pointer-events: none;
+        }
+
+        /* Teal & Purple Awareness Wax Seal (Enlarged & Peelable) */
+        .wax-seal-wrapper {
+            position: relative;
+            width: 124px;
+            height: 124px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wax-seal-imprint {
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(146, 108, 60, 0.25) 0%, rgba(146, 108, 60, 0.08) 70%, transparent 100%);
+            border: 2px dashed rgba(146, 108, 60, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: rgba(120, 53, 15, 0.65);
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
+        .wax-seal {
+            position: relative;
+            z-index: 5;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, #b91c1c 0%, #881337 52%, #450a0a 100%);
+            box-shadow:
+                0 12px 26px rgba(0, 0, 0, 0.55),
+                inset 0 4px 8px rgba(255, 255, 255, 0.3),
+                inset 0 -6px 12px rgba(0, 0, 0, 0.65);
+            border: 4px solid #651212;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: top right;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .wax-seal:hover:not(.peeling) {
+            transform: scale(1.07) rotate(-3deg);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.7), 0 0 26px rgba(45, 212, 191, 0.45);
+        }
+
+        .wax-seal.peeling {
+            animation: sealPeelOff 1.05s cubic-bezier(0.32, 0.05, 0.25, 1) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes sealPeelOff {
+            0% {
+                transform: perspective(600px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+                opacity: 1;
+            }
+            35% {
+                transform: perspective(600px) rotateX(28deg) rotateY(-38deg) rotateZ(-14deg) translate(-18px, -22px) scale(1.1);
+                box-shadow: -18px 26px 34px rgba(0, 0, 0, 0.65);
+                opacity: 1;
+            }
+            75% {
+                transform: perspective(600px) rotateX(55deg) rotateY(-72deg) rotateZ(-36deg) translate(-95px, -110px) scale(0.95);
+                opacity: 0.85;
+            }
+            100% {
+                transform: perspective(600px) rotateX(75deg) rotateY(-95deg) rotateZ(-55deg) translate(-180px, -190px) scale(0.7);
+                opacity: 0;
+            }
+        }
+
+        /* Full-Screen Split Teal & Purple Heart Overlay */
+        #split-heart-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            overflow: hidden;
+        }
+
+        #split-heart-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        #split-heart-svg {
+            width: 140px;
+            height: 140px;
+            transform: scale(0.05);
+            overflow: visible;
+            filter: drop-shadow(0 0 35px rgba(168, 85, 247, 0.55));
+        }
+
+        #split-heart-overlay.active #split-heart-svg {
+            animation: splitHeartFillScreen 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes splitHeartFillScreen {
+            0% {
+                transform: scale(0.05);
+                opacity: 0.4;
+            }
+            18% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+            65% {
+                transform: scale(26);
+                opacity: 1;
+            }
+            88% {
+                transform: scale(30);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(32);
+                opacity: 0;
+            }
+        }
+
+        /* Toast Banner */
+        #toast-banner {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        #toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Page Transition Fade */
+        #page-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #06060b;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+
+        #page-transition-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Starlight & Gentle Firefly Canvas -->
+    <canvas id="ambientCanvas"></canvas>
+
+    <!-- Status Toast -->
+    <div id="toast-banner" class="font-ui px-5 py-2 rounded-full bg-slate-900/95 border border-teal-400/50 text-teal-100 text-xs sm:text-sm font-medium tracking-wide shadow-xl backdrop-blur-md">
+        Sealed with hope.
+    </div>
+
+    <!-- Top Title Header -->
+    <header class="relative z-10 text-center mb-6">
+        <span class="font-ui text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-teal-300/80 block mb-1">
+            Civic Action Project // Final Chapter
+        </span>
+        <h1 class="font-serif-title text-2xl sm:text-4xl font-bold tracking-[0.2em] text-amber-100 drop-shadow-[0_2px_14px_rgba(251,191,36,0.35)] uppercase">
+            REFLECTION
+        </h1>
+    </header>
+
+    <!-- CLOSED ENVELOPE VIEW (Shown Initially Until Wax Seal Is Peeled) -->
+    <section id="closed-envelope-stage" aria-label="Sealed Reflection Letter">
+        <div class="envelope-body">
+            <!-- Bottom & Side Envelope Pocket Flaps -->
+            <svg class="envelope-folds-svg" viewBox="0 0 600 400" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="sideFlapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ebd9b8" />
+                        <stop offset="100%" stop-color="#d2ba8f" />
+                    </linearGradient>
+                    <linearGradient id="bottomFlapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#f2e4c8" />
+                        <stop offset="100%" stop-color="#cfb484" />
+                    </linearGradient>
+                </defs>
+                <!-- Left Flap -->
+                <polygon points="0,0 305,215 0,400" fill="url(#sideFlapGrad)" stroke="#b89d6f" stroke-width="2" />
+                <!-- Right Flap -->
+                <polygon points="600,0 295,215 600,400" fill="url(#sideFlapGrad)" stroke="#b89d6f" stroke-width="2" />
+                <!-- Bottom Flap -->
+                <polygon points="0,400 300,195 600,400" fill="url(#bottomFlapGrad)" stroke="#b89d6f" stroke-width="2" />
+            </svg>
+
+            <!-- Top Triangular Flap (Opens After Seal Is Peeled) -->
+            <div id="envelopeTopFlap" class="envelope-top-flap">
+                <svg viewBox="0 0 600 232" preserveAspectRatio="none" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="topFlapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f7eedb" />
+                            <stop offset="70%" stop-color="#e5d2af" />
+                            <stop offset="100%" stop-color="#cbb082" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points="0,0 600,0 300,224" fill="url(#topFlapGrad)" stroke="#b39666" stroke-width="2.5" stroke-linejoin="round" />
+                </svg>
+            </div>
+
+            <!-- Interactive Enlarged Awareness Wax Seal Centered on Envelope Flap -->
+            <div class="relative z-20 flex flex-col items-center -mt-4">
+                <div class="wax-seal-wrapper" id="waxSealWrapper">
+                    <div class="wax-seal-imprint">Hope</div>
+                    <button type="button" id="waxSealBtn" class="wax-seal" title="Click to peel off the wax seal and open the letter">
+                        <svg viewBox="-32 -32 64 64" class="w-20 h-20 overflow-visible pointer-events-none">
+                            <circle cx="0" cy="0" r="27" fill="none" stroke="rgba(254, 240, 138, 0.55)" stroke-width="2" stroke-dasharray="4 3" />
+                            <circle cx="0" cy="0" r="23" fill="none" stroke="rgba(254, 240, 138, 0.28)" stroke-width="1" />
+                            <!-- Large Teal & Purple Suicide Prevention Ribbon -->
+                            <path d="M -12 21 L -1.5 1.5 C -7 -5 -10 -11 -8.5 -17 C -6 -22 1.5 -23 6 -18 C 9 -14 7 -8 1.5 1.5 L -4.5 22 Z" fill="#2dd4bf" stroke="#3b0764" stroke-width="1.2" stroke-linejoin="round" />
+                            <path d="M 12 21 L 1.5 1.5 C 7 -5 10 -11 8.5 -17 C 6 -22 -1.5 -23 -6 -18 C -9 -14 -7 -8 -1.5 1.5 L 4.5 22 Z" fill="#c084fc" stroke="#3b0764" stroke-width="1.2" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                </div>
+                <span id="sealCaption" class="font-ui text-xs font-bold uppercase tracking-[0.2em] text-stone-800 bg-amber-50/85 px-3.5 py-1 rounded-full border border-stone-400/50 shadow mt-2">
+                    Click Seal to Peel &amp; Open
+                </span>
+            </div>
+
+            <!-- Addressed To Principal Label -->
+            <div class="envelope-address">
+                <p class="font-serif-title text-lg sm:text-2xl font-bold tracking-wider text-stone-900">
+                    To: The Principal of My School
+                </p>
+                <p class="font-ui text-[11px] sm:text-xs uppercase tracking-[0.2em] text-stone-600 mt-0.5">
+                    Personal Reflection &bull; Civic Action Project
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- OPENED PARCHMENT LETTER CONTAINER (Revealed After Seal Peel & Split Heart) -->
+    <article id="opened-letter-sheet" class="letter-sheet hidden-letter">
+        <!-- Corner Ornaments -->
+        <div class="corner-ornament top-4 left-4 border-t-2 border-l-2"></div>
+        <div class="corner-ornament top-4 right-4 border-t-2 border-r-2"></div>
+        <div class="corner-ornament bottom-4 left-4 border-b-2 border-l-2"></div>
+        <div class="corner-ornament bottom-4 right-4 border-b-2 border-r-2"></div>
+
+        <!-- Letter Header: Date & Postmark -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-stone-400/50 pb-4 mb-6 gap-2">
+            <div>
+                <p class="font-ui text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500">
+                    Garden Grove, California
+                </p>
+                <p class="text-base sm:text-lg italic text-stone-700">
+                    November 27, 2026
+                </p>
+            </div>
+            <div class="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1 rounded border border-stone-400/60 bg-amber-900/5">
+                <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+                <span class="font-ui text-[10px] font-bold uppercase tracking-widest text-stone-700">
+                    Suicide Prevention &amp; Empathy
+                </span>
+            </div>
+        </div>
+
+        <!-- Salutation -->
+        <p class="text-xl sm:text-2xl font-semibold text-stone-900 mb-5">
+            Dear Reader,
+        </p>
+
+        <!-- Letter Body Paragraphs -->
+        <div class="space-y-5 text-lg sm:text-[20px] leading-[1.7] text-stone-800">
+            <p>
+                Welcome to the final part of my website. The main audience for this website is the principal of my school. Since this is my action project, the principal is the only person I can reach who has the power to make changes. Therefore, this message is directed to them.
+            </p>
+            <p>
+                The first topic I want to discuss in this letter is the reason for this website. Mental health is a serious problem not only in our country but around the world. With the rise of technology and social media, many people have started to hide their feelings of weakness. They feel the need to keep their struggles to themselves instead of sharing them with others because they fear being judged or called "weak." This makes it very hard to recognize when someone is going through a difficult time. It can hurt to be hurt by others, but it is even more painful to suffer from your own uncontrollable emotions and feelings. Some people may believe they can handle these problems alone, but can they really? One of the leading causes of suicide is stress and mental health issues. Sadness does not only come to you when you want to give up; you might be able to handle it once, but what if it keeps coming back? After a while, can you still protect yourself, or will you just close your eyes and let everything end? Most people choose the second option. They suffer in silence, and often no one notices that they need help or support. That is why I want to raise awareness about this issue through my project. As I'm thinking about how to do this project, an idea suddenly comes to my mind: how about I just make a website? I mean, I got some experience from my teacher in the digital media class, so why not? And that's why the website was made.
+            </p>
+            <p>
+                While researching for this project, I visited many websites, such as <a href="https://www.samhsa.gov/mental-health/suicidal-behavior/about" target="_blank" rel="noopener noreferrer" class="text-teal-800 underline hover:text-purple-800 break-all font-semibold">https://www.samhsa.gov/mental-health/suicidal-behavior/about</a>, and I realized the problem is worse than I had ever imagined. The percentage of U.S. adults who say they have no close friends has increased from 3% in 1990 to 12% in 2021, and it reach 17% by 2024. In less than 50 years, we have become so focused on ourselves that one out of every five U.S. citizens does not even have a close friend anymore. This loneliness is connected to why suicide is a leading cause of death for people aged 10 and older. The more advanced our society becomes, the less willing we are to open up to others. This is a big problem because how can we prevent suicide if we do not understand what the people around us are going through?
+            </p>
+            <p>
+                Finally, I do not believe that this project will be a complete success. Most of the ideas on this website are my personal thoughts, and I am not sure if they will be widely accepted or put into action. Even if this project does make a difference, I do not think that suicide and mental health problems will be completely solved. Mental health issues have been a challenge for many generations. We can only work to reduce these problems, not eliminate them fully. However, it is always better if more and more students are willing to receive and accept help. Prevention is always better than dealing with the consequences later.
+            </p>
+            <p>
+                In conclusion, I believe I have covered all the important points I wanted to share. Other details can be found on the other pages of the website. Thank you for taking the time to read this, and have a great day!
+            </p>
+        </div>
+
+        <!-- Closing, Signature & Peelable Wax Seal -->
+        <div class="mt-8 pt-6 border-t border-stone-400/40 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div>
+                <p class="text-lg sm:text-xl italic text-stone-700 mb-2">
+                    With hope, care, and gratitude,
+                </p>
+                <p class="font-serif-title text-xl sm:text-2xl font-bold tracking-wider text-stone-900">
+                    Thien An Tran
+                </p>
+                <p class="font-ui text-xs text-stone-500 mt-1">
+                    Click the wax seal to peel it off &amp; open the heart tribute
+                </p>
+            </div>
+
+            <!-- Interactive Enlarged Awareness Wax Seal -->
+        <!-- Closing, Signature & Seal Letter Back Button -->
+        <div class="mt-8 pt-6 border-t border-stone-400/40 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div>
+                <p class="text-lg sm:text-xl italic text-stone-700 mb-2">
+                    With hope, care, and gratitude,
+                </p>
+                <p class="font-serif-title text-xl sm:text-2xl font-bold tracking-wider text-stone-900">
+                    Thien An Tran
+                </p>
+                <p class="font-ui text-xs text-stone-500 mt-1">
+                    Garden Grove, California &bull; November 27, 2026
+                </p>
+            </div>
+
+            <button type="button" id="closeLetterBtn" class="font-ui self-start sm:self-end px-4 py-2 rounded-full bg-stone-800 hover:bg-teal-900 text-amber-100 text-xs font-semibold uppercase tracking-wider shadow transition">
+                Fold &amp; Reseal Letter
+            </button>
+        </div>
+    </article>
+
+    <!-- Full-Screen Split Teal & Purple Heart Overlay -->
+    <div id="split-heart-overlay">
+        <svg id="split-heart-svg" viewBox="0 0 200 185">
+            <defs>
+                <!-- Left Half Clip (Teal) -->
+                <clipPath id="heartLeftHalf">
+                    <rect x="0" y="0" width="100.3" height="185" />
+                </clipPath>
+                <!-- Right Half Clip (Purple) -->
+                <clipPath id="heartRightHalf">
+                    <rect x="99.7" y="0" width="100.3" height="185" />
+                </clipPath>
+                <linearGradient id="tealSideGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#5eead4" />
+                    <stop offset="50%" stop-color="#14b8a6" />
+                    <stop offset="100%" stop-color="#0f766e" />
+                </linearGradient>
+                <linearGradient id="purpleSideGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#d8b4fe" />
+                    <stop offset="50%" stop-color="#9333ea" />
+                    <stop offset="100%" stop-color="#581c87" />
+                </linearGradient>
+            </defs>
+            <!-- Left Half: Teal -->
+            <path d="M 100 175 C 100 175 12 118 12 56 C 12 24 38 6 66 6 C 84 6 95 16 100 28 C 105 16 116 6 134 6 C 162 6 188 24 188 56 C 188 118 100 175 100 175 Z" fill="url(#tealSideGrad)" clip-path="url(#heartLeftHalf)" />
+            <!-- Right Half: Purple -->
+            <path d="M 100 175 C 100 175 12 118 12 56 C 12 24 38 6 66 6 C 84 6 95 16 100 28 C 105 16 116 6 134 6 C 162 6 188 24 188 56 C 188 118 100 175 100 175 Z" fill="url(#purpleSideGrad)" clip-path="url(#heartRightHalf)" />
+        </svg>
+    </div>
+
+    <!-- Bottom-Left Back Navigation -> resources.html -->
+    <a href="resources.html" id="backNavBtn" class="font-ui fixed bottom-5 left-5 z-50 flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900/85 hover:bg-teal-900/85 text-amber-100 hover:text-white border border-amber-300/35 backdrop-blur-md shadow-lg text-xs sm:text-sm font-medium tracking-wider uppercase transition-all transform hover:-translate-y-0.5">
+        <span>&larr; Resources</span>
+    </a>
+
+    <!-- Bottom-Right Return Home Navigation -> index.html -->
+    <a href="index.html" id="homeNavBtn" class="font-ui fixed bottom-5 right-5 z-50 flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900/85 hover:bg-purple-900/85 text-amber-100 hover:text-white border border-amber-300/35 backdrop-blur-md shadow-lg text-xs sm:text-sm font-medium tracking-wider uppercase transition-all transform hover:-translate-y-0.5">
+        <span>Home &rarr;</span>
+    </a>
+
+    <!-- Smooth Page Transition Overlay -->
+    <div id="page-transition-overlay"></div>
+
+    <script>
+        var canvas = document.getElementById('ambientCanvas');
+        var ctx = canvas ? canvas.getContext('2d') : null;
+        var particles = [];
+        var PARTICLE_COUNT = 120;
+
+        function initAmbient() {
+            if (!canvas) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            var palette = ['rgba(45, 212, 191,', 'rgba(192, 132, 252,', 'rgba(253, 224, 71,'];
+            for (var i = 0; i < PARTICLE_COUNT; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2 + 0.5,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: -0.08 - Math.random() * 0.25,
+                    alpha: Math.random() * 0.6 + 0.15,
+                    dir: Math.random() > 0.5 ? 1 : -1,
+                    color: palette[i % palette.length]
+                });
+            }
+        }
+
+        function animateAmbient() {
+            if (!canvas || !ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha += 0.008 * p.dir;
+                if (p.alpha >= 0.85 || p.alpha <= 0.12) {
+                    p.dir *= -1;
+                }
+                if (p.y < -10) {
+                    p.y = canvas.height + 10;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x < -10) p.x = canvas.width + 10;
+                if (p.x > canvas.width + 10) p.x = -10;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color + ' ' + p.alpha.toFixed(3) + ')';
+                ctx.fill();
+            }
+            requestAnimationFrame(animateAmbient);
+        }
+
+        var waxSealBtn = document.getElementById('waxSealBtn');
+        var sealCaption = document.getElementById('sealCaption');
+        var splitHeartOverlay = document.getElementById('split-heart-overlay');
+        var closedEnvelopeStage = document.getElementById('closed-envelope-stage');
+        var envelopeTopFlap = document.getElementById('envelopeTopFlap');
+        var openedLetterSheet = document.getElementById('opened-letter-sheet');
+        var closeLetterBtn = document.getElementById('closeLetterBtn');
+        var toastBanner = document.getElementById('toast-banner');
+        var sealAnimating = false;
+        var toastTimer = null;
+
+        function showToast(msg) {
+            if (!toastBanner) return;
+            toastBanner.textContent = msg;
+            toastBanner.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () {
+                toastBanner.classList.remove('show');
+            }, 3200);
+        }
+
+        function triggerSealPeel() {
+            if (sealAnimating || !waxSealBtn || !splitHeartOverlay) return;
+            sealAnimating = true;
+
+            // Step 1: Peel off the wax seal
+            waxSealBtn.classList.remove('peeling');
+            void waxSealBtn.offsetWidth;
+            waxSealBtn.classList.add('peeling');
+            if (sealCaption) sealCaption.textContent = 'Peeling Seal...';
+
+            // Step 2: Open envelope flap & expand full-screen split teal/purple heart
+            setTimeout(function () {
+                if (envelopeTopFlap) envelopeTopFlap.classList.add('flap-open');
+                splitHeartOverlay.classList.remove('active');
+                void splitHeartOverlay.offsetWidth;
+                splitHeartOverlay.classList.add('active');
+
+                // Step 3: Reveal the opened parchment letter inside
+                setTimeout(function () {
+                    splitHeartOverlay.classList.remove('active');
+                    if (closedEnvelopeStage) closedEnvelopeStage.classList.add('hidden-stage');
+                    if (openedLetterSheet) openedLetterSheet.classList.remove('hidden-letter');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    sealAnimating = false;
+                    showToast('Letter unsealed. You are never alone.');
+                }, 2500);
+            }, 900);
+        }
+
+        function foldLetterBack() {
+            if (openedLetterSheet) openedLetterSheet.classList.add('hidden-letter');
+            if (envelopeTopFlap) envelopeTopFlap.classList.remove('flap-open');
+            if (waxSealBtn) waxSealBtn.classList.remove('peeling');
+            if (sealCaption) sealCaption.textContent = 'Click Seal to Peel & Open';
+            if (closedEnvelopeStage) closedEnvelopeStage.classList.remove('hidden-stage');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        var transitionOverlay = document.getElementById('page-transition-overlay');
+
+        function navigateSafely(targetUrl) {
+            var isSandboxedPreview =
+                window.location.protocol === 'about:' ||
+                window.location.protocol === 'blob:' ||
+                window.location.href === 'about:srcdoc';
+            if (isSandboxedPreview) {
+                if (transitionOverlay) transitionOverlay.classList.remove('active');
+                showToast('Preview mode: Ready to navigate to ' + targetUrl);
+                return;
+            }
+            window.location.href = targetUrl;
+        }
+
+        window.addEventListener('load', function () {
+            initAmbient();
+            animateAmbient();
+            window.addEventListener('resize', initAmbient);
+
+            if (waxSealBtn) {
+                waxSealBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    triggerSealPeel();
+                });
+            }
+
+            var waxSealWrapper = document.getElementById('waxSealWrapper');
+            if (waxSealWrapper) {
+                waxSealWrapper.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    triggerSealPeel();
+                });
+            }
+
+            if (closeLetterBtn) {
+                closeLetterBtn.addEventListener('click', function () {
+                    foldLetterBack();
+                });
+            }
+
+            var backNavBtn = document.getElementById('backNavBtn');
+            if (backNavBtn) {
+                backNavBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (transitionOverlay) transitionOverlay.classList.add('active');
+                    setTimeout(function () {
+                        navigateSafely('resources.html');
+                    }, 550);
+                });
+            }
+
+            var homeNavBtn = document.getElementById('homeNavBtn');
+            if (homeNavBtn) {
+                homeNavBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (transitionOverlay) transitionOverlay.classList.add('active');
+                    setTimeout(function () {
+                        navigateSafely('index.html');
+                    }, 550);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

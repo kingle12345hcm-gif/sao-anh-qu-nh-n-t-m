@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic Action Project - Galactic Directory</title>
+    <!-- Tailwind CSS CDN for smooth styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500&display=swap');
+
+        body {
+            background-color: #050508;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Canvas background overlay */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Orbit Container */
+        .solar-system {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        /* Sun / Center Core Glow */
+        .galactic-core {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: url('1.png') center/cover no-repeat, radial-gradient(circle, rgba(255, 245, 220, 1) 0%, rgba(255, 180, 80, 0.9) 30%, rgba(255, 110, 30, 0.4) 65%, transparent 100%);
+            box-shadow: 0 0 120px rgba(255, 190, 100, 0.8), 0 0 250px rgba(255, 120, 40, 0.5), 0 0 380px rgba(255, 80, 0, 0.25);
+            animation: coreGlow 6s infinite alternate ease-in-out;
+            cursor: pointer;
+            z-index: 30;
+            transition: transform 0.3s ease;
+        }
+
+        .galactic-core:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 160px rgba(255, 210, 120, 0.95), 0 0 300px rgba(255, 140, 50, 0.7), 0 0 450px rgba(255, 90, 0, 0.4);
+        }
+
+        /* Big Bang Supernova Flash Overlay */
+        .big-bang-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #ffffff 0%, #fff7ed 40%, #fde047 70%, #f97316 100%);
+            z-index: 9998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .big-bang-active {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        /* 2D Pink Heart Overlay Animation Container */
+        .heart-transition-wrapper {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        /* 2D CSS Pink Heart Shape */
+        .pink-heart {
+            position: relative;
+            width: 100px;
+            height: 90px;
+            background-color: #ff69b4;
+            transform: scale(0) rotate(-45deg);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .pink-heart::before,
+        .pink-heart::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: #ff69b4;
+            border-radius: 50%;
+        }
+
+        .pink-heart::before {
+            top: -50px;
+            left: 0;
+        }
+
+        .pink-heart::after {
+            left: 50px;
+            top: 0;
+        }
+
+        /* Keyframes for Heart Growing over 5s */
+        @keyframes heartGrow {
+            0% {
+                transform: scale(0) rotate(-45deg);
+                opacity: 1;
+            }
+            80% {
+                transform: scale(45) rotate(-45deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(60) rotate(-45deg);
+                opacity: 1;
+            }
+        }
+
+        .heart-animate {
+            opacity: 1 !important;
+            animation: heartGrow 5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        /* Class to fade out heart */
+        .heart-fade-out {
+            transition: opacity 5s ease !important;
+            opacity: 0 !important;
+        }
+
+        /* Introduction Modal Window - Styled in Teal & Purple */
+        .intro-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(10, 8, 20, 0.82);
+            backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .intro-modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .intro-card {
+            background: linear-gradient(135deg, rgba(20, 10, 38, 0.96) 0%, rgba(13, 27, 42, 0.96) 100%);
+            border: 2px solid rgba(45, 212, 191, 0.5);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(168, 85, 247, 0.4), inset 0 0 20px rgba(45, 212, 191, 0.2);
+            border-radius: 24px;
+            max-width: 580px;
+            width: 100%;
+            padding: 2.5rem;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .intro-modal-overlay.active .intro-card {
+            transform: scale(1);
+        }
+
+        @keyframes coreGlow {
+            0% { transform: scale(0.92); opacity: 0.85; }
+            100% { transform: scale(1.12); opacity: 1; }
+        }
+
+        /* Multi-Directional 3D Spin Effect */
+        @keyframes steelBallSpin3D {
+            0% { 
+                transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); 
+            }
+            33% { 
+                transform: rotateX(180deg) rotateY(120deg) rotateZ(90deg); 
+            }
+            66% { 
+                transform: rotateX(270deg) rotateY(300deg) rotateZ(240deg); 
+            }
+            100% { 
+                transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); 
+            }
+        }
+
+        /* Reverse spin for outer Steel Ball energy aura */
+        @keyframes auraSpinReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Individual Planet Node Orbit Styling */
+        .planet-orbit-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            perspective: 1000px;
+        }
+
+        /* Interactive Planet Node Sphere with Golden Spin Aura */
+        .planet-node {
+            position: absolute;
+            pointer-events: auto;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            filter: grayscale(100%);
+            transition: box-shadow 0.3s ease, filter 0.35s ease;
+            transform-origin: center center;
+            transform-style: preserve-3d;
+            /* Multi-directional 3D spin */
+            animation: steelBallSpin3D 1.8s linear infinite;
+        }
+
+        /* Golden Spin energy aura rings around each planet */
+        .steel-ball-aura {
+            position: absolute;
+            inset: -14px;
+            border-radius: 50%;
+            border: 2px dashed rgba(251, 191, 36, 0.75);
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.5), inset 0 0 12px rgba(245, 158, 11, 0.4);
+            animation: auraSpinReverse 1.5s linear infinite;
+            pointer-events: none;
+        }
+
+        .planet-node:hover,
+        .planet-node.near-cursor {
+            filter: grayscale(0%);
+            box-shadow: 0 0 45px rgba(255, 255, 255, 0.95), 0 0 75px rgba(251, 191, 36, 0.85);
+        }
+
+        /* Counter-rotation alignment on inner content */
+        .planet-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #ffffff;
+            background: rgba(5, 5, 8, 0.45);
+            padding: 8px 12px;
+            border-radius: 16px;
+            backdrop-filter: blur(2px);
+            z-index: 5;
+            animation: auraSpinReverse 0.9s linear infinite;
+        }
+
+        /* Unique Planet Sizes (Enlarged) & Custom Images */
+        .planet-1 {
+            width: 165px;
+            height: 165px;
+            background: url('2.webp') center/cover no-repeat, radial-gradient(circle at 35% 35%, #38bdf8 0%, #1e40af 60%, #0f172a 100%);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.65);
+        }
+
+        .planet-2 {
+            width: 180px;
+            height: 180px;
+            background: url('3.jpg') center/cover no-repeat, radial-gradient(circle at 35% 35%, #c084fc 0%, #6b21a8 60%, #1e1b4b 100%);
+            box-shadow: 0 0 30px rgba(192, 132, 252, 0.65);
+        }
+
+        .planet-3 {
+            width: 155px;
+            height: 155px;
+            background: url('4.png') center/cover no-repeat, radial-gradient(circle at 35% 35%, #2dd4bf 0%, #115e59 60%, #022c22 100%);
+            box-shadow: 0 0 30px rgba(45, 212, 191, 0.65);
+        }
+
+        .planet-4 {
+            width: 170px;
+            height: 170px;
+            background: url('5.webp') center/cover no-repeat, radial-gradient(circle at 35% 35%, #fb7185 0%, #9f1239 60%, #4c0519 100%);
+            box-shadow: 0 0 30px rgba(251, 113, 133, 0.65);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Starfield -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Supernova Flash Overlay -->
+    <div class="big-bang-overlay" id="bigBang"></div>
+
+    <!-- 2D Pink Heart Growing Overlay -->
+    <div class="heart-transition-wrapper">
+        <div class="pink-heart" id="pinkHeart"></div>
+    </div>
+
+    <!-- Intro Project Modal in Teal & Purple (Appears after Heart animation) -->
+    <div class="intro-modal-overlay" id="introModal">
+        <div class="intro-card">
+            <!-- Icon Badge -->
+            <div class="inline-block p-3.5 rounded-full bg-teal-500/10 border border-teal-400/50 text-teal-300 mb-4 shadow-lg shadow-teal-500/20">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+            </div>
+
+            <!-- Modal Heading -->
+            <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-purple-300 to-teal-200 mb-3 tracking-wide">
+                Welcome to My Project
+            </h2>
+
+            <!-- Paragraph -->
+            <p class="text-purple-100/90 text-sm md:text-base leading-relaxed mb-6 font-light">
+                This website is created as part of My <strong class="text-teal-300 font-semibold">Civic Action Project</strong> focused on <strong class="text-purple-300 font-semibold">Suicide Prevention and Mental Health Awareness</strong>. My goal is to raise awareness, foster empathy, explore existing challenges, and share meaningful community action plans and resources.
+            </p>
+
+            <!-- Buttons in Teal & Purple -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <a href="problem.html" class="px-6 py-3 rounded-full bg-gradient-to-r from-teal-400 via-teal-500 to-emerald-400 hover:from-teal-300 hover:to-emerald-300 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-teal-500/30 transform hover:-translate-y-0.5">
+                    Explore Problem & Limitations &rarr;
+                </a>
+                <button id="closeModalBtn" class="px-6 py-3 rounded-full bg-purple-900/50 hover:bg-purple-800/70 text-purple-200 text-sm font-medium border border-purple-400/40 transition-all shadow-lg shadow-purple-900/30">
+                    Explore Solar System
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Solar System Container -->
+    <div class="solar-system">
+
+        <!-- Central Sun Core (Clickable Big Bang Supernova) -->
+        <div class="galactic-core" id="sunCore" title="Click the Sun to trigger Big Bang"></div>
+
+        <!-- Orbit Container 1: Problem & Limitations -->
+        <div class="planet-orbit-container">
+            <a href="problem.html" class="planet-node planet-1" id="planet1">
+                <div class="steel-ball-aura"></div>
+                <div class="planet-content">
+                    <svg class="w-6 h-6 mb-1 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <span class="text-xs font-semibold tracking-wider uppercase px-2 drop-shadow">Problem & Lim.</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Orbit Container 2: Action Plan -->
+        <div class="planet-orbit-container">
+            <a href="plan.html" class="planet-node planet-2" id="planet2">
+                <div class="steel-ball-aura"></div>
+                <div class="planet-content">
+                    <svg class="w-6 h-6 mb-1 text-purple-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01m-.01 4h.01"></path>
+                    </svg>
+                    <span class="text-xs font-semibold tracking-wider uppercase px-2 drop-shadow">Action Plan</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Orbit Container 3: Resources -->
+        <div class="planet-orbit-container">
+            <a href="resources.html" class="planet-node planet-3" id="planet3">
+                <div class="steel-ball-aura"></div>
+                <div class="planet-content">
+                    <svg class="w-6 h-6 mb-1 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    <span class="text-xs font-semibold tracking-wider uppercase px-2 drop-shadow">Resources</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Orbit Container 4: Reflection -->
+        <div class="planet-orbit-container">
+            <a href="reflection.html" class="planet-node planet-4" id="planet4">
+                <div class="steel-ball-aura"></div>
+                <div class="planet-content">
+                    <svg class="w-6 h-6 mb-1 text-rose-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                    </svg>
+                    <span class="text-xs font-semibold tracking-wider uppercase px-2 drop-shadow">Reflection</span>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Bottom-Right Quick Navigation Button -->
+    <a href="problem.html" class="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900/75 hover:bg-teal-500/20 text-teal-200 hover:text-white border border-teal-400/40 hover:border-teal-300 backdrop-blur-md shadow-lg shadow-teal-500/10 hover:shadow-teal-400/30 text-sm font-medium tracking-wider uppercase transition-all duration-300 transform hover:-translate-y-0.5">
+        <span>Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+        </svg>
+    </a>
+
+    <!-- Animation & Interactive Controls Script -->
+    <script>
+        // High particle count starfield
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        const STAR_COUNT = 450;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Star {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.8 + 0.3;
+                this.baseAlpha = Math.random() * 0.7 + 0.2;
+                this.alpha = this.baseAlpha;
+                this.twinkleSpeed = Math.random() * 0.08 + 0.02;
+                this.twinkleDir = Math.random() > 0.5 ? 1 : -1;
+            }
+
+            update() {
+                this.alpha += this.twinkleSpeed * this.twinkleDir;
+                if (this.alpha >= 1 || this.alpha <= 0.1) {
+                    this.twinkleDir *= -1;
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < STAR_COUNT; i++) {
+            stars.push(new Star());
+        }
+
+        // Fast Planet Orbit Dynamics
+        const planets = [
+            { el: document.getElementById('planet1'), radiusX: 280, radiusY: 180, speed: 0.0085, angle: 0, tilt: -12 },
+            { el: document.getElementById('planet2'), radiusX: 380, radiusY: 240, speed: -0.0070, angle: Math.PI * 0.5, tilt: 18 },
+            { el: document.getElementById('planet3'), radiusX: 470, radiusY: 290, speed: 0.0055, angle: Math.PI, tilt: -8 },
+            { el: document.getElementById('planet4'), radiusX: 560, radiusY: 340, speed: -0.0042, angle: Math.PI * 1.5, tilt: 22 }
+        ];
+
+        // Hover pause state listeners
+        planets.forEach(p => {
+            p.hovered = false;
+            p.el.addEventListener('mouseenter', () => p.hovered = true);
+            p.el.addEventListener('mouseleave', () => p.hovered = false);
+        });
+
+        // Track mouse cursor proximity so planets turn into color when your mouse comes close
+        let mouseX = -9999;
+        let mouseY = -9999;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        // Main Animation Loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw Starfield
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+
+            // Update planet orbits continuously
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+
+            planets.forEach(p => {
+                if (!p.hovered) {
+                    p.angle += p.speed;
+                }
+
+                const tiltRad = (p.tilt * Math.PI) / 180;
+                const rawX = Math.cos(p.angle) * p.radiusX;
+                const rawY = Math.sin(p.angle) * p.radiusY;
+
+                const rotatedX = rawX * Math.cos(tiltRad) - rawY * Math.sin(tiltRad);
+                const rotatedY = rawX * Math.sin(tiltRad) + rawY * Math.cos(tiltRad);
+
+                const planetCenterX = centerX + rotatedX;
+                const planetCenterY = centerY + rotatedY;
+
+                p.el.style.left = `${planetCenterX - p.el.offsetWidth / 2}px`;
+                p.el.style.top = `${planetCenterY - p.el.offsetHeight / 2}px`;
+
+                // Check cursor distance to trigger full color when mouse comes close
+                const dist = Math.hypot(mouseX - planetCenterX, mouseY - planetCenterY);
+                const activationRadius = (p.el.offsetWidth / 2) + 95;
+                if (dist <= activationRadius || p.hovered) {
+                    p.el.classList.add('near-cursor');
+                } else {
+                    p.el.classList.remove('near-cursor');
+                }
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // Big Bang -> Pink Heart -> Intro Modal Sequence
+        const sunCore = document.getElementById('sunCore');
+        const bigBang = document.getElementById('bigBang');
+        const pinkHeart = document.getElementById('pinkHeart');
+        const introModal = document.getElementById('introModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        sunCore.addEventListener('click', () => {
+            // Step 1: Big Bang supernova flash for 2 seconds
+            bigBang.classList.add('big-bang-active');
+
+            setTimeout(() => {
+                // Fade out flash
+                bigBang.classList.remove('big-bang-active');
+
+                // Step 2: Pink Heart appears and grows over 5 seconds
+                pinkHeart.classList.add('heart-animate');
+
+                setTimeout(() => {
+                    // Step 3: Heart fades out over 5 seconds
+                    pinkHeart.classList.add('heart-fade-out');
+
+                    setTimeout(() => {
+                        // Reset heart state
+                        pinkHeart.classList.remove('heart-animate', 'heart-fade-out');
+                        
+                        // Step 4: Reveal Intro Modal with planets continuously floating in background
+                        introModal.classList.add('active');
+                    }, 5000);
+
+                }, 5000);
+
+            }, 2000);
+        });
+
+        // Close modal button to resume exploring the system freely
+        closeModalBtn.addEventListener('click', () => {
+            introModal.classList.remove('active');
+        });
+    </script>
+
+</body>
+</html>

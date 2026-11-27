@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Action Plan - Detective Board</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap');
+
+        body {
+            background-color: #160e08;
+            color: #1c1917;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            padding: 0;
+            /* Custom Detective Magnifying Glass Cursor */
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 48 48'><circle cx='20' cy='20' r='13' fill='rgba(254,249,195,0.22)' stroke='%23d97706' stroke-width='3.5'/><circle cx='20' cy='20' r='10.5' fill='none' stroke='%23fef08a' stroke-width='1' opacity='0.75'/><path d='M13 15 A8 8 0 0 1 22 12' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' opacity='0.85'/><line x1='30' y1='30' x2='43' y2='43' stroke='%23451a03' stroke-width='6' stroke-linecap='round'/><line x1='30' y1='30' x2='43' y2='43' stroke='%2392400e' stroke-width='3.5' stroke-linecap='round'/></svg>") 20 20, zoom-in;
+        }
+
+        a, button, .circle-point, #planHeaderBtn, .clue-paper, .manila-folder, .clue-sticky {
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 48 48'><circle cx='20' cy='20' r='13.5' fill='rgba(254,240,138,0.38)' stroke='%23f59e0b' stroke-width='3.8'/><circle cx='20' cy='20' r='11' fill='none' stroke='%23ffffff' stroke-width='1.2' opacity='0.9'/><path d='M13 15 A8 8 0 0 1 22 12' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'/><line x1='30' y1='30' x2='43' y2='43' stroke='%23451a03' stroke-width='6' stroke-linecap='round'/><line x1='30' y1='30' x2='43' y2='43' stroke='%23b45309' stroke-width='3.5' stroke-linecap='round'/></svg>") 20 20, pointer !important;
+        }
+
+        /* Decorative Detective Desk & Board Clutter (Misty until cursor approaches, like problem.html) */
+        .clue-paper {
+            position: absolute;
+            background: #e7e1d5;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+            pointer-events: auto;
+            opacity: 0.36;
+            filter: grayscale(100%) blur(2.2px) contrast(0.95) brightness(0.72);
+            transition: filter 0.4s ease, opacity 0.4s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+            user-select: none;
+        }
+
+        .manila-folder {
+            position: absolute;
+            background: linear-gradient(145deg, #d6b47c 0%, #b89052 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 4px 14px 4px 4px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8);
+            pointer-events: auto;
+            opacity: 0.36;
+            filter: grayscale(100%) blur(2.2px) contrast(0.95) brightness(0.72);
+            transition: filter 0.4s ease, opacity 0.4s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+            user-select: none;
+        }
+
+        .manila-folder::before {
+            content: "CONFIDENTIAL // CASE #04";
+            position: absolute;
+            top: -14px;
+            left: 12px;
+            background: #cfa96e;
+            border: 1px solid #8c6832;
+            border-bottom: none;
+            padding: 2px 10px;
+            border-radius: 6px 6px 0 0;
+            font-family: 'Courier Prime', monospace;
+            font-size: 9px;
+            font-weight: bold;
+            color: #451a03;
+        }
+
+        .clue-sticky {
+            position: absolute;
+            box-shadow: 4px 10px 22px rgba(0, 0, 0, 0.72);
+            pointer-events: auto;
+            opacity: 0.38;
+            filter: grayscale(100%) blur(2px) contrast(0.95) brightness(0.75);
+            transition: filter 0.4s ease, opacity 0.4s ease, box-shadow 0.35s ease;
+            user-select: none;
+        }
+
+        /* Sharpens, brightens, and colorizes when cursor comes near or hovers */
+        .clue-paper.near-cursor,
+        .clue-paper:hover,
+        .manila-folder.near-cursor,
+        .manila-folder:hover,
+        .clue-sticky.near-cursor,
+        .clue-sticky:hover {
+            opacity: 0.96;
+            filter: grayscale(0%) blur(0px) contrast(1.05) brightness(1);
+            border-color: rgba(254, 240, 138, 0.75);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.88), 0 0 24px rgba(250, 204, 21, 0.32);
+            z-index: 15;
+        }
+
+        .coffee-ring {
+            position: absolute;
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            border: 3px solid rgba(69, 26, 3, 0.28);
+            box-shadow: inset 0 0 6px rgba(69, 26, 3, 0.22);
+            pointer-events: none;
+        }
+
+        .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-typewriter {
+            font-family: 'Courier Prime', monospace;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Circular Pinned Points */
+        .circle-point {
+            position: relative;
+            width: clamp(130px, 17vw, 200px);
+            height: clamp(130px, 17vw, 200px);
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #faf6ee 0%, #ebe2d0 68%, #d6c8b0 100%);
+            border: 4px solid #e7dcc8;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(120, 98, 70, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0.85rem;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+            z-index: 20;
+            cursor: pointer;
+        }
+
+        .circle-point:hover {
+            transform: scale(1.07) !important;
+            border-color: #dc2626;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.88), 0 0 32px rgba(220, 38, 38, 0.45);
+            z-index: 30;
+        }
+
+        /* Realistic 3D Red Pushpin at the top of each circle */
+        .pushpin {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 30%, #ff8787 0%, #dc2626 48%, #7f1d1d 100%);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.7), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+            z-index: 35;
+        }
+
+        .pushpin::after {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 5px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.75);
+        }
+
+        /* Taut Red String SVG Layer */
+        #red-string-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 25;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        .red-string-line {
+            stroke: #dc2626;
+            stroke-width: 3.2;
+            stroke-linecap: round;
+            fill: none;
+            filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.8));
+        }
+
+        .red-string-highlight {
+            stroke: #fca5a5;
+            stroke-width: 1;
+            stroke-linecap: round;
+            fill: none;
+            opacity: 0.75;
+        }
+
+        /* Toast Notification */
+        #toast-banner {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        #toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Smooth Page Transition Overlay */
+        #page-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(13, 9, 6, 0.85);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            overflow: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        #page-transition-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        /* Ace Attorney "OBJECTION!" Back Transition (Black & White Noir) */
+        #objection-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            filter: grayscale(100%) contrast(1.25);
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.25) 0%, rgba(24, 24, 27, 0.96) 75%, #000000 100%);
+        }
+
+        #objection-layer.animate-objection {
+            opacity: 1;
+            animation: objectionScreenShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+        }
+
+        .objection-speedlines {
+            position: absolute;
+            inset: -50%;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(255, 255, 255, 0.28) 0deg 2.5deg,
+                transparent 2.5deg 8deg,
+                rgba(161, 161, 170, 0.22) 8deg 10.5deg,
+                transparent 10.5deg 16deg
+            );
+            animation: speedlinesSpin 0.45s linear infinite;
+        }
+
+        .objection-flash {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+        }
+
+        .animate-objection .objection-flash {
+            animation: impactFlash 0.45s ease-out forwards;
+        }
+
+        .objection-burst {
+            position: relative;
+            z-index: 10;
+            width: min(92vw, 680px);
+            transform: scale(0.15) rotate(-8deg);
+            opacity: 0;
+        }
+
+        .animate-objection .objection-burst {
+            animation: objectionSlam 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes objectionSlam {
+            0% {
+                transform: scale(2.8) rotate(-12deg);
+                opacity: 0;
+            }
+            16% {
+                transform: scale(0.92) rotate(3deg);
+                opacity: 1;
+            }
+            28% {
+                transform: scale(1.06) rotate(-2deg);
+                opacity: 1;
+            }
+            40% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            82% {
+                transform: scale(1.04) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.25) rotate(0deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes objectionScreenShake {
+            0%, 100% { transform: translate(0, 0); }
+            12% { transform: translate(-14px, 10px); }
+            24% { transform: translate(14px, -10px); }
+            36% { transform: translate(-10px, -8px); }
+            48% { transform: translate(10px, 8px); }
+            60% { transform: translate(-6px, 4px); }
+            72% { transform: translate(6px, -4px); }
+        }
+
+        @keyframes impactFlash {
+            0% { opacity: 0.95; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes speedlinesSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            100% { transform: rotate(15deg) scale(1.05); }
+        }
+
+        /* Garp & Kuzan (Aokiji) Haki/Ice Dap-Up Clash Transition */
+        #dapup-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.85) 0%, #030712 100%);
+            overflow: hidden;
+        }
+
+        #dapup-layer.animate-dapup {
+            opacity: 1;
+            animation: dapupScreenShake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0.42s forwards;
+        }
+
+        .dapup-flash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, #ffffff 0%, #bae6fd 35%, #ef4444 70%, transparent 100%);
+            opacity: 0;
+            z-index: 25;
+        }
+
+        .animate-dapup .dapup-flash {
+            animation: dapupImpactFlash 0.6s ease-out 0.42s forwards;
+        }
+
+        .dapup-hand-left {
+            position: absolute;
+            left: -45%;
+            width: min(52vw, 420px);
+            z-index: 15;
+            filter: drop-shadow(0 0 24px rgba(220, 38, 38, 0.85));
+        }
+
+        .animate-dapup .dapup-hand-left {
+            animation: handRushLeft 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .dapup-hand-right {
+            position: absolute;
+            right: -45%;
+            width: min(52vw, 420px);
+            z-index: 15;
+            filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.9));
+        }
+
+        .animate-dapup .dapup-hand-right {
+            animation: handRushRight 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .dapup-shockwave {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 6px solid #ffffff;
+            box-shadow: 0 0 35px #38bdf8, inset 0 0 25px #ef4444;
+            transform: scale(0);
+            opacity: 0;
+            z-index: 20;
+        }
+
+        .animate-dapup .dapup-shockwave {
+            animation: dapupRingExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards;
+        }
+
+        .dapup-haki-lightning {
+            position: absolute;
+            width: min(95vw, 820px);
+            height: auto;
+            transform: scale(0.2);
+            opacity: 0;
+            z-index: 22;
+        }
+
+        .animate-dapup .dapup-haki-lightning {
+            animation: hakiBurstPop 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards;
+        }
+
+        @keyframes handRushLeft {
+            0% { left: -45%; transform: scale(0.85) rotate(-8deg); }
+            28% { left: calc(50% - min(46vw, 370px)); transform: scale(1.06) rotate(0deg); }
+            36% { left: calc(50% - min(44vw, 355px)); transform: scale(1) rotate(-2deg); }
+            85% { left: calc(50% - min(44vw, 355px)); transform: scale(1.02) rotate(0deg); opacity: 1; }
+            100% { left: calc(50% - min(44vw, 355px)); transform: scale(1.15); opacity: 0; }
+        }
+
+        @keyframes handRushRight {
+            0% { right: -45%; transform: scale(0.85) rotate(8deg); }
+            28% { right: calc(50% - min(46vw, 370px)); transform: scale(1.06) rotate(0deg); }
+            36% { right: calc(50% - min(44vw, 355px)); transform: scale(1) rotate(2deg); }
+            85% { right: calc(50% - min(44vw, 355px)); transform: scale(1.02) rotate(0deg); opacity: 1; }
+            100% { right: calc(50% - min(44vw, 355px)); transform: scale(1.15); opacity: 0; }
+        }
+
+        @keyframes dapupImpactFlash {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes dapupRingExpand {
+            0% { transform: scale(0.2); opacity: 1; border-width: 10px; }
+            100% { transform: scale(18); opacity: 0; border-width: 1px; }
+        }
+
+        @keyframes hakiBurstPop {
+            0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }
+            15% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+            75% { transform: scale(1.25) rotate(-1deg); opacity: 1; }
+            100% { transform: scale(1.45) rotate(0deg); opacity: 0; }
+        }
+
+        @keyframes dapupScreenShake {
+            0%, 100% { transform: translate(0, 0); }
+            12% { transform: translate(-16px, 12px); }
+            24% { transform: translate(16px, -12px); }
+            36% { transform: translate(-12px, -9px); }
+            48% { transform: translate(12px, 9px); }
+            60% { transform: translate(-8px, 6px); }
+            72% { transform: translate(8px, -6px); }
+        }
+
+        /* Case File Popup Modal for Point Details */
+        #plan-detail-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(12, 8, 5, 0.78);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        #plan-detail-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .dossier-modal-card {
+            background: linear-gradient(145deg, #f7f1e3 0%, #e7decb 100%);
+            border: 2px solid #78350f;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), inset 0 0 30px rgba(120, 53, 15, 0.15);
+            border-radius: 14px;
+            max-width: 560px;
+            width: 100%;
+            padding: 1.75rem 2rem;
+            position: relative;
+            transform: scale(0.92) translateY(10px);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #plan-detail-modal.active .dossier-modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Mysterious Detective Noir Atmosphere Layers */
+        #noir-atmosphere-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 32;
+            pointer-events: none;
+        }
+
+        .venetian-shadows {
+            position: fixed;
+            inset: 0;
+            z-index: 12;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                -18deg,
+                rgba(0, 0, 0, 0.34) 0px,
+                rgba(0, 0, 0, 0.34) 22px,
+                transparent 22px,
+                transparent 64px
+            );
+            opacity: 0.55;
+            animation: blindSway 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes blindSway {
+            0% { transform: translateY(-6px) skewX(-1deg); opacity: 0.48; }
+            100% { transform: translateY(6px) skewX(1deg); opacity: 0.62; }
+        }
+
+        @keyframes stringPulse {
+            0%, 100% {
+                filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 2px rgba(220, 38, 38, 0.35));
+            }
+            50% {
+                filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(239, 68, 68, 0.85));
+            }
+        }
+
+        .red-string-line {
+            animation: stringPulse 3.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col justify-between relative selection:bg-red-700 selection:text-white">
+
+    <!-- Detective Corkboard Canvas -->
+    <canvas id="corkboardCanvas" class="fixed inset-0 pointer-events-none"></canvas>
+
+    <!-- Subtle Venetian Blind Shadows -->
+    <div class="venetian-shadows"></div>
+
+    <!-- Interactive Detective Lamp Spotlight & Floating Dust Motes Canvas -->
+    <canvas id="noir-atmosphere-canvas"></canvas>
+
+    <!-- Heavy Mahogany Detective Desk / Board Outer Frame Border -->
+    <div class="fixed inset-0 border-[12px] sm:border-[18px] border-[#211006] shadow-[inset_0_0_55px_rgba(0,0,0,0.9)] pointer-events-none z-40"></div>
+
+    <!-- Status Toast Notification -->
+    <div id="toast-banner" class="px-5 py-2 rounded-full bg-stone-900/95 border border-red-500/50 text-amber-100 text-xs sm:text-sm font-medium tracking-wide shadow-xl backdrop-blur-md">
+        Detective Investigation Desk
+    </div>
+
+    <!-- Layered Manila Folders, Case Dossiers, Maps, Clippings & Desk Clutter -->
+    <div class="manila-folder w-80 h-60 top-6 left-4 -rotate-6 p-4 z-10">
+        <div class="w-full h-full bg-[#efe9dc] border border-stone-400 p-3 shadow-inner rotate-2">
+            <div class="font-typewriter text-[10px] font-bold text-red-900 uppercase border-b border-stone-400 pb-1 mb-1.5">Incident Dossier // A-19</div>
+            <div class="space-y-1.5">
+                <div class="h-1.5 bg-stone-600/40 w-full"></div>
+                <div class="h-1.5 bg-stone-600/35 w-5/6"></div>
+                <div class="h-1.5 bg-stone-600/40 w-4/5"></div>
+                <div class="h-1.5 bg-stone-600/30 w-2/3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="clue-paper w-72 h-56 top-14 left-12 rotate-3 p-4 z-10">
+        <div class="coffee-ring -bottom-3 -right-3"></div>
+        <div class="w-full h-full border border-dashed border-stone-500/60 grid grid-cols-3 gap-1.5 p-2">
+            <div class="bg-stone-400/45"></div><div class="bg-stone-400/25"></div><div class="bg-stone-400/45"></div>
+            <div class="bg-stone-400/25"></div><div class="bg-red-800/40"></div><div class="bg-stone-400/25"></div>
+            <div class="bg-stone-400/45"></div><div class="bg-stone-400/25"></div><div class="bg-stone-400/45"></div>
+        </div>
+    </div>
+
+    <div class="manila-folder w-80 h-56 bottom-8 left-6 rotate-3 p-4 z-10">
+        <div class="w-full h-full bg-[#f3ede2] border border-stone-400 p-3 -rotate-2">
+            <div class="font-typewriter text-[10px] font-bold text-stone-800 uppercase border-b border-stone-400 pb-1 mb-2">Witness Statements</div>
+            <div class="space-y-1.5">
+                <div class="h-1.5 bg-stone-500/45 w-full"></div>
+                <div class="h-1.5 bg-stone-500/35 w-5/6"></div>
+                <div class="h-1.5 bg-stone-500/45 w-4/5"></div>
+                <div class="h-16 bg-stone-400/30 mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="clue-paper w-64 h-48 bottom-16 left-56 -rotate-6 p-3.5 z-10">
+        <div class="font-typewriter text-[10px] font-bold text-stone-700 uppercase border-b border-stone-400 pb-1 mb-2">Research Clipping</div>
+        <div class="grid grid-cols-2 gap-2">
+            <div class="h-24 bg-stone-500/35"></div>
+            <div class="space-y-1.5">
+                <div class="h-1.5 bg-stone-600/40 w-full"></div>
+                <div class="h-1.5 bg-stone-600/40 w-5/6"></div>
+                <div class="h-1.5 bg-stone-600/40 w-full"></div>
+                <div class="h-1.5 bg-stone-600/40 w-3/4"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="manila-folder w-80 h-56 top-8 right-6 rotate-6 p-4 z-10">
+        <div class="w-full h-full bg-[#ede6d8] border border-stone-400 p-3 -rotate-3">
+            <div class="font-typewriter text-[10px] font-bold text-red-900 uppercase border-b border-stone-400 pb-1 mb-2">Field Notes &amp; Logs</div>
+            <div class="space-y-1.5">
+                <div class="h-1.5 bg-stone-500/45 w-3/4"></div>
+                <div class="h-1.5 bg-stone-500/35 w-full"></div>
+                <div class="h-1.5 bg-stone-500/40 w-5/6"></div>
+                <div class="h-1.5 bg-stone-500/30 w-2/3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="clue-paper w-72 h-52 bottom-10 right-8 -rotate-3 p-4 z-10">
+        <div class="coffee-ring top-2 right-3"></div>
+        <div class="font-typewriter text-[10px] font-bold text-stone-800 uppercase border-b border-stone-400 pb-1 mb-2">Community Map // Grid</div>
+        <div class="space-y-1.5">
+            <div class="h-1.5 bg-stone-500/40 w-full"></div>
+            <div class="h-1.5 bg-stone-500/35 w-4/5"></div>
+            <div class="h-20 border border-stone-500/40 mt-2 bg-stone-300/30"></div>
+        </div>
+    </div>
+
+    <div class="clue-paper hidden lg:block w-64 h-44 top-12 left-1/3 rotate-2 p-3.5 z-10">
+        <div class="font-typewriter text-[9px] font-bold text-stone-700 uppercase border-b border-stone-400 pb-1 mb-1.5">Archive Memo #12</div>
+        <div class="space-y-1.5">
+            <div class="h-1.5 bg-stone-500/35 w-full"></div>
+            <div class="h-1.5 bg-stone-500/35 w-5/6"></div>
+            <div class="h-1.5 bg-stone-500/35 w-3/4"></div>
+        </div>
+    </div>
+
+    <div class="clue-paper hidden lg:block w-64 h-44 bottom-12 right-1/3 -rotate-2 p-3.5 z-10">
+        <div class="font-typewriter text-[9px] font-bold text-stone-700 uppercase border-b border-stone-400 pb-1 mb-1.5">Timeline Draft</div>
+        <div class="space-y-1.5">
+            <div class="h-1.5 bg-stone-500/35 w-4/5"></div>
+            <div class="h-1.5 bg-stone-500/35 w-full"></div>
+            <div class="h-1.5 bg-stone-500/35 w-2/3"></div>
+        </div>
+    </div>
+
+    <!-- Scattered Sticky Notes & Detective Desk Props -->
+    <div class="clue-sticky bg-[#fef08a] px-3.5 py-2 top-28 left-72 -rotate-12 z-10">
+        <span class="font-handwriting text-xl font-bold text-stone-900">Who?</span>
+    </div>
+
+    <div class="clue-sticky bg-[#fed7aa] px-3.5 py-2 top-24 right-72 rotate-6 z-10">
+        <span class="font-handwriting text-xl font-bold text-stone-900">Key connection!</span>
+    </div>
+
+    <!-- Detective Desk Coffee Mug & Magnifying Glass SVG Props -->
+    <svg class="hidden md:block fixed top-6 right-1/3 w-20 h-20 z-10 pointer-events-none opacity-85 drop-shadow-[0_12px_16px_rgba(0,0,0,0.8)]" viewBox="0 0 100 100">
+        <rect x="74" y="42" width="18" height="16" rx="6" fill="#d6d3d1" stroke="#44403c" stroke-width="3" />
+        <circle cx="48" cy="50" r="32" fill="#e7e5e4" stroke="#57534e" stroke-width="3" />
+        <circle cx="48" cy="50" r="26" fill="#291509" />
+        <path d="M 32 42 Q 48 34 62 44" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round" />
+    </svg>
+
+    <svg class="hidden md:block fixed bottom-10 left-1/3 w-28 h-28 z-10 pointer-events-none opacity-80 -rotate-12 drop-shadow-[0_14px_18px_rgba(0,0,0,0.85)]" viewBox="0 0 120 120">
+        <rect x="68" y="68" width="12" height="42" rx="5" transform="rotate(-45 74 74)" fill="#451a03" stroke="#1c0a00" stroke-width="2" />
+        <circle cx="46" cy="46" r="28" fill="rgba(224, 242, 254, 0.22)" stroke="#78716c" stroke-width="6" />
+        <path d="M 30 34 A 18 18 0 0 1 52 26" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round" />
+    </svg>
+
+    <!-- Main Detective Board Workspace -->
+    <main class="relative z-20 w-full h-full max-w-6xl mx-auto px-4 sm:px-8 pt-6 pb-16 flex flex-col items-center justify-center">
+
+        <!-- Pinned Case Header (Clickable to view disclaimer note) -->
+        <header id="planHeaderBtn" title="Click to read note about this plan" class="relative mb-3 sm:mb-4 bg-[#f5efe4] hover:bg-[#fcf8f0] border border-stone-400 hover:border-red-700 px-8 py-2.5 shadow-2xl transform -rotate-1 hover:rotate-0 hover:scale-105 transition-all cursor-pointer text-center shrink-0">
+            <div class="pushpin"></div>
+            <h1 class="font-serif-title text-xl sm:text-3xl font-bold tracking-[0.22em] text-stone-900 uppercase">
+                PLAN
+            </h1>
+        </header>
+
+        <!-- Arena Containing the 4 Circular Points in an Alternating Up-Down-Up-Down Line & Connecting Red Strings -->
+        <div id="circles-arena" class="relative w-full flex-1 flex items-center justify-center">
+
+            <!-- Dynamic Red String SVG Layer -->
+            <svg id="red-string-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+
+            <!-- 4 Circular Pinned Points in a Horizontal Zig-Zag Line (Up -> Down -> Up -> Down) -->
+            <div class="flex flex-row flex-nowrap items-center justify-center gap-3 sm:gap-6 md:gap-10 lg:gap-12 relative z-20">
+
+                <!-- CIRCLE POINT 1 (UP) -> 23.jpg -->
+                <div id="circle-1" data-point="1" class="circle-point -translate-y-8 sm:-translate-y-12 transform -rotate-2" title="Point 01 - Click to view action plan details">
+                    <div class="pushpin" id="pin-1"></div>
+                    <div class="absolute -top-2 -left-2 z-30 bg-[#fef08a] text-stone-900 px-2 py-0.5 shadow-md transform -rotate-12 border border-yellow-400">
+                        <span class="font-handwriting text-base sm:text-xl font-bold"># 1</span>
+                    </div>
+                    <div class="w-full h-full rounded-full overflow-hidden relative bg-stone-900">
+                        <img src="23.jpg" alt="Point 1 Evidence" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x400/292524/fef08a?text=Point+1+(23.jpg)';" />
+                    </div>
+                </div>
+
+                <!-- CIRCLE POINT 2 (DOWN) -> 20.webp -->
+                <div id="circle-2" data-point="2" class="circle-point translate-y-8 sm:translate-y-12 transform rotate-2" title="Point 02 - Click to view action plan details">
+                    <div class="pushpin" id="pin-2"></div>
+                    <div class="absolute -top-2 -right-2 z-30 bg-[#bef264] text-stone-900 px-2 py-0.5 shadow-md transform rotate-12 border border-lime-400">
+                        <span class="font-handwriting text-base sm:text-xl font-bold"># 2</span>
+                    </div>
+                    <div class="w-full h-full rounded-full overflow-hidden relative bg-stone-900">
+                        <img src="20.webp" alt="Point 2 Evidence" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x400/292524/bef264?text=Point+2+(20.webp)';" />
+                    </div>
+                </div>
+
+                <!-- CIRCLE POINT 3 (UP AGAIN) -> 22.jpeg -->
+                <div id="circle-3" data-point="3" class="circle-point -translate-y-8 sm:-translate-y-12 transform -rotate-1" title="Point 03 - Click to view action plan details">
+                    <div class="pushpin" id="pin-3"></div>
+                    <div class="absolute -bottom-2 -left-2 z-30 bg-[#fef08a] text-stone-900 px-2 py-0.5 shadow-md transform -rotate-6 border border-yellow-400">
+                        <span class="font-handwriting text-base sm:text-xl font-bold"># 3</span>
+                    </div>
+                    <div class="w-full h-full rounded-full overflow-hidden relative bg-stone-900">
+                        <img src="22.jpeg" alt="Point 3 Evidence" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x400/292524/fef08a?text=Point+3+(22.jpeg)';" />
+                    </div>
+                </div>
+
+                <!-- CIRCLE POINT 4 (DOWN AGAIN) -> 21.webp -->
+                <div id="circle-4" data-point="4" class="circle-point translate-y-8 sm:translate-y-12 transform rotate-2" title="Point 04 - Click to view action plan details">
+                    <div class="pushpin" id="pin-4"></div>
+                    <div class="absolute -bottom-2 -right-2 z-30 bg-[#bef264] text-stone-900 px-2 py-0.5 shadow-md transform rotate-6 border border-lime-400">
+                        <span class="font-handwriting text-base sm:text-xl font-bold"># 4</span>
+                    </div>
+                    <div class="w-full h-full rounded-full overflow-hidden relative bg-stone-900">
+                        <img src="21.webp" alt="Point 4 Evidence" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/400x400/292524/bef264?text=Point+4+(21.webp)';" />
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Detective Case-File Modal Popup for Each Point -->
+    <div id="plan-detail-modal">
+        <div class="dossier-modal-card">
+            <div class="pushpin"></div>
+            <div class="flex items-center justify-between border-b border-stone-400 pb-3 mb-4">
+                <div>
+                    <span id="modalPointTag" class="font-typewriter text-xs font-bold uppercase tracking-widest text-red-800 block">Evidence File // Point #1</span>
+                    <h2 id="modalPointTitle" class="font-serif-title text-lg sm:text-xl font-bold text-stone-900 mt-0.5">Plan Title</h2>
+                </div>
+                <button id="closePlanModal" class="px-3 py-1 rounded bg-stone-800 hover:bg-red-800 text-amber-50 font-typewriter text-xs font-bold uppercase tracking-wider transition">
+                    Close [X]
+                </button>
+            </div>
+            <div class="max-h-[60vh] overflow-y-auto pr-1">
+                <p id="modalPointBody" class="font-typewriter text-sm sm:text-base text-stone-800 leading-relaxed whitespace-pre-line">
+                    Plan details appear here.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom-Left Back Navigation -> problem.html (Layered Sticky Note Style) -->
+    <a href="problem.html" id="backNavBtn" class="fixed bottom-7 left-7 z-50 group cursor-pointer select-none">
+        <div class="relative transition-transform duration-300 group-hover:scale-105">
+            <!-- Underneath Lime Sticky Note -->
+            <div class="bg-[#bef264] px-4 py-2 shadow-lg transform rotate-6 translate-y-2 -translate-x-2 border border-lime-500/40">
+                <span class="font-handwriting text-lg sm:text-xl font-bold text-stone-900/80">This way?</span>
+            </div>
+            <!-- Top Yellow Sticky Note -->
+            <div class="absolute inset-0 bg-[#fef08a] group-hover:bg-[#fef9c3] px-4 py-2 shadow-xl transform -rotate-3 group-hover:rotate-0 transition-all border border-yellow-400/60 flex items-center justify-center">
+                <span class="font-handwriting text-lg sm:text-xl font-bold text-stone-900">&larr; Back</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Bottom-Right Next Navigation -> resources.html (Layered Sticky Note Style) -->
+    <a href="resources.html" id="nextNavBtn" class="fixed bottom-7 right-7 z-50 group cursor-pointer select-none">
+        <div class="relative transition-transform duration-300 group-hover:scale-105">
+            <!-- Underneath Lime Sticky Note -->
+            <div class="bg-[#bef264] px-4 py-2 shadow-lg transform rotate-6 translate-y-2 translate-x-2 border border-lime-500/40">
+                <span class="font-handwriting text-lg sm:text-xl font-bold text-stone-900/80">This way?</span>
+            </div>
+            <!-- Top Yellow Sticky Note -->
+            <div class="absolute inset-0 bg-[#fef08a] group-hover:bg-[#fef9c3] px-4 py-2 shadow-xl transform -rotate-3 group-hover:rotate-0 transition-all border border-yellow-400/60 flex items-center justify-center">
+                <span class="font-handwriting text-lg sm:text-xl font-bold text-stone-900">Follow up &rarr;</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Smooth Page Transition Overlay -->
+    <div id="page-transition-overlay">
+        <div id="objection-layer">
+            <div class="objection-speedlines"></div>
+            <div class="objection-flash"></div>
+            <div class="objection-burst">
+                <svg viewBox="0 0 640 280" class="w-full h-auto drop-shadow-[0_18px_32px_rgba(0,0,0,0.95)] overflow-visible">
+                    <!-- Jagged Comic Speech Burst (Black & White) -->
+                    <polygon
+                        points="320,12 372,48 455,14 475,66 578,42 558,104 630,136 560,174 592,238 486,216 462,268 380,226 320,272 262,226 178,268 154,216 48,238 80,174 10,136 82,104 62,42 165,66 185,14 268,48"
+                        fill="#e4e4e7"
+                        stroke="#09090b"
+                        stroke-width="11"
+                        stroke-linejoin="miter"
+                    />
+                    <polygon
+                        points="320,28 368,60 444,30 462,76 554,56 536,110 600,138 538,170 566,224 472,204 450,250 376,214 320,254 264,214 190,250 168,204 74,224 102,170 40,138 104,110 86,56 178,76 196,30 272,60"
+                        fill="#ffffff"
+                        stroke="#27272a"
+                        stroke-width="5"
+                    />
+                    <!-- Bold OBJECTION! Typography (Monochrome) -->
+                    <text
+                        x="320"
+                        y="156"
+                        text-anchor="middle"
+                        font-family="'Impact', 'Arial Black', sans-serif"
+                        font-weight="900"
+                        font-size="78"
+                        letter-spacing="3"
+                        fill="#18181b"
+                        stroke="#ffffff"
+                        stroke-width="8"
+                        paint-order="stroke"
+                        transform="rotate(-3 320 140)"
+                    >
+                        OBJECTION!
+                    </text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Follow Up Button: Garp & Kuzan (Aokiji) Haki/Ice Dap-Up Clash -->
+        <div id="dapup-layer">
+            <div class="dapup-flash"></div>
+            <div class="dapup-shockwave"></div>
+
+            <!-- Left Forearm & Hand (Garp: Armament Haki Black/Red Fist-Dap) -->
+            <svg class="dapup-hand-left" viewBox="0 0 360 180" overflow="visible">
+                <defs>
+                    <linearGradient id="garpHakiGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#d97706" />
+                        <stop offset="45%" stop-color="#18181b" />
+                        <stop offset="85%" stop-color="#09090b" />
+                        <stop offset="100%" stop-color="#dc2626" />
+                    </linearGradient>
+                </defs>
+                <!-- Forearm & Clenched Dap Hand -->
+                <path d="M -20 65 L 210 52 C 235 50 255 62 275 74 L 315 88 C 328 93 326 112 310 115 L 270 118 L 298 124 C 310 127 306 142 292 142 L 245 138 L 210 132 L -20 138 Z" fill="url(#garpHakiGrad)" stroke="#ef4444" stroke-width="3.5" stroke-linejoin="round" />
+                <!-- Knuckle & Palm Grip Lines -->
+                <path d="M 248 64 Q 262 92 246 126 M 272 74 Q 282 95 270 118" fill="none" stroke="#fca5a5" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+
+            <!-- Right Forearm & Hand (Kuzan/Aokiji: Frost Ice & Haki Dap) -->
+            <svg class="dapup-hand-right" viewBox="0 0 360 180" overflow="visible">
+                <defs>
+                    <linearGradient id="kuzanIceGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#0284c7" />
+                        <stop offset="45%" stop-color="#0f172a" />
+                        <stop offset="85%" stop-color="#38bdf8" />
+                        <stop offset="100%" stop-color="#e0f2fe" />
+                    </linearGradient>
+                </defs>
+                <!-- Forearm & Clenched Dap Hand -->
+                <path d="M 380 65 L 150 52 C 125 50 105 62 85 74 L 45 88 C 32 93 34 112 50 115 L 90 118 L 62 124 C 50 127 54 142 68 142 L 115 138 L 150 132 L 380 138 Z" fill="url(#kuzanIceGrad)" stroke="#7dd3fc" stroke-width="3.5" stroke-linejoin="round" />
+                <!-- Ice Crystal Shards & Grip Lines -->
+                <polygon points="145,52 130,26 115,54" fill="#bae6fd" stroke="#38bdf8" stroke-width="2" />
+                <polygon points="118,56 98,34 92,62" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" />
+                <path d="M 112 64 Q 98 92 114 126 M 88 74 Q 78 95 90 118" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+
+            <!-- Center Conqueror's Haki Black/Red Lightning & Ice Shatter Burst -->
+            <svg class="dapup-haki-lightning" viewBox="0 0 600 400" overflow="visible">
+                <!-- Jagged Black-Red Haki Lightning Bolts -->
+                <polyline points="300,200 240,120 265,110 180,25" fill="none" stroke="#09090b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+                <polyline points="300,200 240,120 265,110 180,25" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+                <polyline points="300,200 365,115 340,105 425,20" fill="none" stroke="#09090b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+                <polyline points="300,200 365,115 340,105 425,20" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+                <polyline points="300,200 230,275 255,288 175,375" fill="none" stroke="#09090b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+                <polyline points="300,200 230,275 255,288 175,375" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+                <polyline points="300,200 370,280 345,292 430,375" fill="none" stroke="#09090b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+                <polyline points="300,200 370,280 345,292 430,375" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Vertical Impact Pillar -->
+                <line x1="300" y1="10" x2="300" y2="390" stroke="#ffffff" stroke-width="6" opacity="0.9" />
+                <circle cx="300" cy="200" r="36" fill="#ffffff" stroke="#38bdf8" stroke-width="6" />
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        try {
+            // 1. Procedural Detective Corkboard Texture & Overhead Lamp Vignette
+            const corkCanvas = document.getElementById('corkboardCanvas');
+            const ctx = corkCanvas.getContext('2d');
+
+            function drawCorkboard() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                corkCanvas.width = w;
+                corkCanvas.height = h;
+
+                // Rich corkboard brown base
+                ctx.fillStyle = '#634127';
+                ctx.fillRect(0, 0, w, h);
+
+                // Corkboard grain flecks
+                const grainCount = Math.floor((w * h) / 40);
+                for (let i = 0; i < grainCount; i++) {
+                    const gx = Math.random() * w;
+                    const gy = Math.random() * h;
+                    const size = Math.random() * 2.4 + 0.6;
+                    const dark = Math.random() > 0.45;
+                    ctx.fillStyle = dark ? 'rgba(30, 16, 7, 0.3)' : 'rgba(166, 118, 74, 0.24)';
+                    ctx.fillRect(gx, gy, size, size);
+                }
+
+                // Overhead detective lamp spotlight & dark vignette
+                const lampGrad = ctx.createRadialGradient(w * 0.5, h * 0.48, 50, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+                lampGrad.addColorStop(0, 'rgba(255, 226, 180, 0.16)');
+                lampGrad.addColorStop(0.5, 'rgba(22, 13, 6, 0.34)');
+                lampGrad.addColorStop(1, 'rgba(7, 4, 2, 0.88)');
+                ctx.fillStyle = lampGrad;
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            // 2. Draw Taut Red Strings Connecting All 4 Circle Points
+            const circlesArena = document.getElementById('circles-arena');
+            const redStringLayer = document.getElementById('red-string-layer');
+            const pinIds = ['pin-1', 'pin-2', 'pin-3', 'pin-4'];
+
+            function drawRedStrings() {
+                if (!circlesArena || !redStringLayer) return;
+                const arenaRect = circlesArena.getBoundingClientRect();
+
+                const points = pinIds.map(id => {
+                    const el = document.getElementById(id);
+                    const rect = el.getBoundingClientRect();
+                    return {
+                        x: rect.left - arenaRect.left + rect.width / 2,
+                        y: rect.top - arenaRect.top + rect.height / 2
+                    };
+                });
+
+                if (points.length < 4) return;
+
+                // Sequential red yarn connections linking Circle 1 (Up) -> Circle 2 (Down) -> Circle 3 (Up) -> Circle 4 (Down)
+                const connections = [
+                    [0, 1], // Circle 1 -> Circle 2
+                    [1, 2], // Circle 2 -> Circle 3
+                    [2, 3]  // Circle 3 -> Circle 4
+                ];
+
+                let svgMarkup = '';
+
+                connections.forEach(([aIdx, bIdx]) => {
+                    const p1 = points[aIdx];
+                    const p2 = points[bIdx];
+                    const midX = (p1.x + p2.x) / 2;
+                    const midY = (p1.y + p2.y) / 2 + 16;
+                    const pathData = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+
+                    svgMarkup += `
+                        <path d="${pathData}" class="red-string-line" />
+                        <path d="${pathData}" class="red-string-highlight" />
+                    `;
+                });
+
+                redStringLayer.innerHTML = svgMarkup;
+            }
+
+            drawCorkboard();
+            drawRedStrings();
+
+            // 1b. Interactive Detective Desk Lamp Spotlight & Floating Dust Motes
+            const noirCanvas = document.getElementById('noir-atmosphere-canvas');
+            const noirCtx = noirCanvas.getContext('2d');
+            let spotX = window.innerWidth * 0.5;
+            let spotY = window.innerHeight * 0.45;
+            let targetSpotX = spotX;
+            let targetSpotY = spotY;
+            let dustMotes = [];
+            const DUST_COUNT = 85;
+
+            function initNoirAtmosphere() {
+                noirCanvas.width = window.innerWidth;
+                noirCanvas.height = window.innerHeight;
+                dustMotes = [];
+                for (let i = 0; i < DUST_COUNT; i++) {
+                    dustMotes.push({
+                        x: Math.random() * noirCanvas.width,
+                        y: Math.random() * noirCanvas.height,
+                        r: Math.random() * 1.7 + 0.4,
+                        vx: (Math.random() - 0.5) * 0.25,
+                        vy: -0.06 - Math.random() * 0.24,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            window.addEventListener('mousemove', (e) => {
+                targetSpotX = e.clientX;
+                targetSpotY = e.clientY;
+            });
+
+            function animateNoirAtmosphere() {
+                const w = noirCanvas.width;
+                const h = noirCanvas.height;
+                noirCtx.clearRect(0, 0, w, h);
+
+                // Smoothly follow cursor with warm desk-lamp beam
+                spotX += (targetSpotX - spotX) * 0.08;
+                spotY += (targetSpotY - spotY) * 0.08;
+
+                // Moody shadow around the desk with warm amber flashlight/lamp cone at cursor
+                const shadowGrad = noirCtx.createRadialGradient(spotX, spotY, 70, spotX, spotY, Math.max(w, h) * 0.62);
+                shadowGrad.addColorStop(0, 'rgba(255, 224, 178, 0.09)');
+                shadowGrad.addColorStop(0.32, 'rgba(20, 12, 6, 0.14)');
+                shadowGrad.addColorStop(1, 'rgba(4, 2, 1, 0.58)');
+                noirCtx.fillStyle = shadowGrad;
+                noirCtx.fillRect(0, 0, w, h);
+
+                // Drifting dust motes illuminated near the spotlight
+                for (let i = 0; i < dustMotes.length; i++) {
+                    const m = dustMotes[i];
+                    m.x += m.vx + Math.sin(m.phase) * 0.12;
+                    m.y += m.vy;
+                    m.phase += 0.02;
+
+                    if (m.y < -10) {
+                        m.y = h + 10;
+                        m.x = Math.random() * w;
+                    }
+                    if (m.x < -10) m.x = w + 10;
+                    if (m.x > w + 10) m.x = -10;
+
+                    const distToLight = Math.hypot(m.x - spotX, m.y - spotY);
+                    const lightBoost = Math.max(0.12, 1 - distToLight / 320);
+                    const alpha = lightBoost * (0.35 + 0.35 * Math.sin(m.phase));
+
+                    noirCtx.beginPath();
+                    noirCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                    noirCtx.fillStyle = `rgba(254, 243, 199, ${alpha.toFixed(3)})`;
+                    noirCtx.fill();
+                }
+
+                requestAnimationFrame(animateNoirAtmosphere);
+            }
+
+            initNoirAtmosphere();
+            animateNoirAtmosphere();
+
+            window.addEventListener('resize', () => {
+                drawCorkboard();
+                drawRedStrings();
+                initNoirAtmosphere();
+            });
+
+            // 2a. Action Plan Point Summaries & Modal Popup Logic
+            const planDetails = {
+                'overview': {
+                    tag: 'Case Note // Overview',
+                    title: 'A Personal Proposal for Student Well-Being',
+                    body: "Please note that all of the ideas presented in this plan are simply my own personal suggestions aimed at helping make sure the worst-case scenario never happens to any student. The school does not need to adopt or implement these ideas—they are shared purely out of care and hope to spark supportive conversations for students' mental health."
+                },
+                '1': {
+                    tag: 'Evidence File // Point #1',
+                    title: 'Expanding & Reimagining STOPit',
+                    body: "Today, many students/people feel that they shouldn't share their struggle with anyone because what if they get judged after it? That is why I strongly recommend increasing the use/knowing of STOP-it. STOP—it is a great app that lets students report problems privately without giving their name or talking face-to-face. This makes the process less stressful and reduces the chance of a student being exposed for his/her struggle. The only problem is that a lot of students still don't know about this app. We should have counselor-led lessons where we introduce STOP-it through fun mini-games and real-life examples to help students understand it better. Also, we should make it so that STOP is not just for bullying. Students can also use it if they feel sad or need mental health support or even when they only need a person to talk to."
+                },
+                '2': {
+                    tag: 'Evidence File // Point #2',
+                    title: '10-Minute "Take a Rest" Pass System',
+                    body: "We should implement a system similar to bathroom passes, allowing students to exchange them for extra credit. Each student should receive a pass one week before the start of the school year; this pass will allow them to take up to 10 minutes to \"take a rest\" at any point during a school day. Although the school day is not that long, it can still be quite stressful for someone who had gone through a lot. During this time, students are not required to complete work; they may remain in the classroom to calm themselves or step outside for some fresh air, with one condition that they do not disrupt other classes. One week before the school year ends, students who have not used their pass may present it to a teacher to earn up to 5 formative points as extra credit. This system does not mean to impact a student's overall grade. If students miss or do not understand any material that is being presented in the 10 minutes, they should seek assistance from their teacher; this can also be a chance for them to develop a better relationship with their teacher."
+                },
+                '3': {
+                    tag: 'Evidence File // Point #3',
+                    title: 'Classroom "If You Have a Tough Day" Advice Card Box',
+                    body: "In each classroom, we should place a small box containing approximately 50 to 80 cards designed to provide supportive advice to students. Each card will feature a negative word or challenge on one side, such as \"overwhelmed,\" \"stressful,\" or \"sad.\" This can be used to indicate the student's bad mood. On the other side, the card will give an encouraging message like \"You can do it,\" along with suggestions about actions that the student can take, such as using the STOP-it app or visiting the wellness room for extra help. Teachers do not need to actively promote or explain the box; simply placing it in an easily accessible location with a sign that says, \"If you have a tough day,\" this will make the student get there on their own. If the teacher can, he can note down the students who seem to be sad and later offer help. To make this a lasting thing, the card in the box will be updated every 1 month; the teacher will use it sometimes in their Wednesday meeting to discuss ideas and new advice."
+                },
+                '4': {
+                    tag: 'Evidence File // Point #4',
+                    title: 'Interactive Mental Health Awareness Video Game',
+                    body: "With the development of technology and the growth of the gaming industry, more and more students start to develop a habit of playing video games. Because of that reason, I propose that we create or identify an educational game that is designed to warn students about the consequences of not asking for help. This game would primarily illustrate the potential negative situations that can happen when individuals do not openly share their struggles or seek help. Through immersive scenarios, the game could put on the emotional and social impact on not only the students themselves but also on their families and close friends if they choose to give up, become careless, or consider ending their lives. By presenting these serious outcomes in a thoughtful and engaging manner, the game could serve as a powerful tool to encourage students to express their feelings, seek support, and understand the importance of mental health. If developed and executed effectively, this approach has the potential to significantly improve students' attitudes towards asking for help and reduce the vulnerability of communicating."
+                }
+            };
+
+            const planDetailModal = document.getElementById('plan-detail-modal');
+            const modalPointTag = document.getElementById('modalPointTag');
+            const modalPointTitle = document.getElementById('modalPointTitle');
+            const modalPointBody = document.getElementById('modalPointBody');
+            const closePlanModal = document.getElementById('closePlanModal');
+
+            function openPlanModal(pointId) {
+                const detail = planDetails[pointId];
+                if (!detail) return;
+                modalPointTag.textContent = detail.tag;
+                modalPointTitle.textContent = detail.title;
+                modalPointBody.textContent = detail.body;
+                planDetailModal.classList.add('active');
+            }
+
+            if (closePlanModal) {
+                closePlanModal.addEventListener('click', () => {
+                    planDetailModal.classList.remove('active');
+                });
+            }
+
+            if (planDetailModal) {
+                planDetailModal.addEventListener('click', (e) => {
+                    if (e.target === planDetailModal) {
+                        planDetailModal.classList.remove('active');
+                    }
+                });
+            }
+
+            const planHeaderBtn = document.getElementById('planHeaderBtn');
+            if (planHeaderBtn) {
+                planHeaderBtn.addEventListener('click', () => {
+                    openPlanModal('overview');
+                });
+            }
+
+            // Keep strings attached smoothly when hovering over any circle point & open popup on click
+            document.querySelectorAll('.circle-point').forEach(circle => {
+                circle.addEventListener('click', () => {
+                    const pointId = circle.getAttribute('data-point');
+                    openPlanModal(pointId);
+                });
+                circle.addEventListener('mouseenter', () => {
+                    let frame = 0;
+                    function trackHover() {
+                        drawRedStrings();
+                        frame++;
+                        if (frame < 20) requestAnimationFrame(trackHover);
+                    }
+                    requestAnimationFrame(trackHover);
+                });
+                circle.addEventListener('mouseleave', () => {
+                    let frame = 0;
+                    function trackLeave() {
+                        drawRedStrings();
+                        frame++;
+                        if (frame < 20) requestAnimationFrame(trackLeave);
+                    }
+                    requestAnimationFrame(trackLeave);
+                });
+            });
+
+            // 2b. Cursor Proximity Reveal for Detective Desk Documents (Matching problem.html)
+            const deskDocs = document.querySelectorAll('.clue-paper, .manila-folder, .clue-sticky');
+            window.addEventListener('mousemove', (e) => {
+                const mx = e.clientX;
+                const my = e.clientY;
+                deskDocs.forEach(doc => {
+                    const rect = doc.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    const dist = Math.hypot(mx - cx, my - cy);
+                    const threshold = Math.max(150, Math.max(rect.width, rect.height) * 0.58);
+                    if (dist < threshold) {
+                        doc.classList.add('near-cursor');
+                    } else {
+                        doc.classList.remove('near-cursor');
+                    }
+                });
+            });
+
+            // 3. Toast & Safe Navigation
+            const toastBanner = document.getElementById('toast-banner');
+            const pageTransitionOverlay = document.getElementById('page-transition-overlay');
+            const objectionLayer = document.getElementById('objection-layer');
+            const dapupLayer = document.getElementById('dapup-layer');
+            let toastTimer = null;
+
+            function showToast(msg) {
+                toastBanner.textContent = msg;
+                toastBanner.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBanner.classList.remove('show');
+                }, 2200);
+            }
+
+            function navigateSafely(targetUrl) {
+                try {
+                    const isSandboxedPreview = window.location.protocol === 'about:' || window.location.protocol === 'blob:' || window.location.href === 'about:srcdoc';
+                    if (isSandboxedPreview) {
+                        pageTransitionOverlay.classList.remove('active');
+                        objectionLayer.classList.remove('animate-objection');
+                        dapupLayer.classList.remove('animate-dapup');
+                        showToast(`Preview mode: Ready to navigate to ${targetUrl}`);
+                        return;
+                    }
+                    window.location.href = targetUrl;
+                } catch (err) {
+                    pageTransitionOverlay.classList.remove('active');
+                    objectionLayer.classList.remove('animate-objection');
+                    dapupLayer.classList.remove('animate-dapup');
+                    showToast(`Preview mode: Ready to navigate to ${targetUrl}`);
+                }
+            }
+
+            document.getElementById('backNavBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                pageTransitionOverlay.classList.add('active');
+                dapupLayer.classList.remove('animate-dapup');
+                objectionLayer.classList.remove('animate-objection');
+                void objectionLayer.offsetWidth;
+                objectionLayer.classList.add('animate-objection');
+                setTimeout(() => navigateSafely('problem.html'), 1300);
+            });
+
+            document.getElementById('nextNavBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                pageTransitionOverlay.classList.add('active');
+                objectionLayer.classList.remove('animate-objection');
+                dapupLayer.classList.remove('animate-dapup');
+                void dapupLayer.offsetWidth;
+                dapupLayer.classList.add('animate-dapup');
+                setTimeout(() => navigateSafely('resources.html'), 1450);
+            });
+        } catch (err) {
+            console.error('Error initializing detective board:', err);
+        }
+    </script>
+</body>
+</html>
